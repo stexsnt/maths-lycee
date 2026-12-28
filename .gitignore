@@ -1,0 +1,53 @@
+# ==============================================================================
+# .gitignore — Dépôt Mathématiques Lycée (LuaLaTeX + Python/pytest)
+# ==============================================================================
+
+# --- Artefacts de compilation LaTeX / LuaLaTeX / latexmk ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.idx
+*.ilg
+*.ind
+*.run.xml
+*.bcf
+*.xdv
+*.dvi
+*.ps
+texput.log
+/tmp/
+
+# Décommenter la ligne suivante si vous ne souhaitez pas versionner les PDF compilés
+# *.pdf
+
+# --- Python, pytest et scripts temporaires de @verifier ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+verif_tmp_*.py
+
+# --- Système et éditeurs ---
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
