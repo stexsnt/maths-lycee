@@ -1,0 +1,147 @@
+% ==============================================================================
+% Préambule modulaire — Mathématiques Lycée (LuaLaTeX / TeX Live 2025)
+% Usage dans un fichier de chapitre : \input{../../preambule.tex}
+% ==============================================================================
+
+% --- Encodage, polices et langue (LuaLaTeX natif, sans inputenc/fontenc) ---
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{unicode-math} % Ne JAMAIS charger amssymb avec unicode-math
+\usepackage[french]{babel}
+
+% Polices standard TeX Live (compatibles Overleaf & Linux cloud)
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+\setmathfont{Latin Modern Math}
+
+% --- Mise en page et en-têtes ---
+\usepackage[a4paper, margin=2cm, headheight=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Listes propres à la française
+\setlist[itemize]{label=\textbullet, leftmargin=1.5em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=3pt}
+
+% --- Encadrés de cours (lisibles en photocopie N&B) ---
+\usepackage[most]{tcolorbox}
+
+% Environnement standard du dépôt : \begin{boitecours}{Définition — ...} ... \end{boitecours}
+\newtcolorbox{boitecours}[2][]{%
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=black!85,
+  coltitle=black,
+  colbacktitle=black!8,
+  fonttitle=\bfseries,
+  boxrule=0.8pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=10pt,
+  after skip=10pt,
+  title={#2},
+  #1
+}
+
+% Encadré léger pour méthodes et erreurs fréquentes
+\newtcolorbox{boitemethode}[2][]{%
+  enhanced,
+  breakable,
+  colback=white,
+  colframe=black!65,
+  leftrule=3pt,
+  rightrule=0.4pt,
+  toprule=0.4pt,
+  bottomrule=0.4pt,
+  coltitle=black,
+  colbacktitle=white,
+  fonttitle=\bfseries,
+  arc=0pt,
+  left=8pt,
+  right=8pt,
+  top=5pt,
+  bottom=5pt,
+  title={#2},
+  #1
+}
+
+% --- Figures TikZ et tableaux de variations/signes strictement N&B ---
+\usepackage{tikz}
+\usepackage{tkz-tab}
+
+% Force le rendu noir sur blanc sans fond coloré pour la photocopie
+\tkzTabSetup[nocadre=false, color=false]
+\tikzset{
+  every picture/.style={line cap=round, line join=round},
+  courbe/.style={thick, black},
+  asymptote/.style={dashed, black!75},
+  tangente/.style={densely dotted, thick, black}
+}
+
+% --- Code Python (listings compatible UTF-8 français sous LuaLaTeX) ---
+\usepackage{listings}
+
+\lstdefinestyle{pythonlycee}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color{black!65},
+  stringstyle=\ttfamily,
+  numbers=left,
+  numberstyle=\tiny\color{black!60},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{black!60},
+  backgroundcolor=\color{white},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=flexible,
+  keepspaces=true,
+  inputencoding=utf8,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+    {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1
+    {ô}{{\^o}}1 {ö}{{\"o}}1
+    {ç}{{\c{c}}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {À}{{\`A}}1 {Ç}{{\c{C}}}1
+}
+\lstset{style=pythonlycee}
+
+% --- Raccourcis mathématiques lycée (typographie française) ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\Cf}{\mathcal{C}_f}
+\newcommand{\Cg}{\mathcal{C}_g}
+\newcommand{\dx}{\,\mathrm{d}x}
+
+% Intervalles à la française
+\newcommand{\interff}[2]{\left[#1\,;\,#2\right]}
+\newcommand{\interoo}[2]{\left]#1\,;\,#2\right[}
+\newcommand{\interfo}[2]{\left[#1\,;\,#2\right[}
+\newcommand{\interof}[2]{\left]#1\,;\,#2\right]}
+
+% Inégalités larges à la française par défaut
+\renewcommand{\le}{\leqslant}
+\renewcommand{\ge}{\geqslant}
