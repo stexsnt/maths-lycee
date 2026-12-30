@@ -1,0 +1,644 @@
+% !TEX program = lualatex
+\documentclass[11pt,a4paper]{article}
+\input{../../preambule.tex}
+\tkzTabSetup[doubledistance=2pt]
+
+% En-têtes personnalisés
+\fancyhead[L]{Première Spécialité Mathématiques}
+\fancyhead[R]{Chapitre 04 — Dérivation : Corrigés}
+
+% Commande de titre d'exercice sobre (photocopie N&B)
+\newcounter{numexo}
+\newcommand{\exercice}[1]{%
+  \stepcounter{numexo}%
+  \par\medskip\noindent\textbf{Corrigé de l'exercice \thenumexo\ — #1}\par\smallskip
+}
+
+\begin{document}
+
+\begin{center}
+  \rule{\linewidth}{0.8pt}\\[4pt]
+  {\Large\bfseries Chapitre 04 — Dérivation locale et globale}\\[3pt]
+  {\large Corrigés détaillés des exercices}\\[2pt]
+  \rule{\linewidth}{0.8pt}
+\end{center}
+
+\medskip
+
+% ==============================================================================
+\section*{Corrigé des questions flash}
+% ==============================================================================
+
+\begin{boitemethode}{Méthode — Réflexes sur la dérivation}
+\begin{itemize}
+  \item Graphiquement, $f(a)$ est l'ordonnée du point d'abscisse $a$ sur $\Cf$, et $f'(a)$ est le \textbf{coefficient directeur} de la tangente $T_a$ (nul si $T_a$ est horizontale).
+  \item La tangente $T_a$ a pour équation réduite $y = f'(a)(x - a) + f(a)$.
+  \item Un extremum local en un point intérieur $x_0$ exige que $f'$ s'annule \textbf{en changeant de signe} en $x_0$.
+\end{itemize}
+\end{boitemethode}
+
+\begin{enumerate}
+  \item \textbf{Lecture graphique.}
+  \begin{itemize}
+    \item Le point $A(0\,;\,2)$ appartient à $\Cf$, donc $f(0) = 2$. La tangente $T_0$ en $A$ est horizontale, donc son coefficient directeur est nul : $f'(0) = 0$.
+    \item Le point $B(3\,;\,2)$ appartient à $\Cf$, donc $f(3) = 2$. La tangente $T_3$ passe par les points $(2\,;\,-1)$ et $B(3\,;\,2)$, donc son coefficient directeur vaut :
+    \[
+      f'(3) = \dfrac{2 - (-1)}{3 - 2} = \dfrac{3}{1} = 3.
+    \]
+  \end{itemize}
+
+  \item \textbf{Dérivée d'un polynôme.} La fonction $f$ est une fonction polynôme, donc dérivable sur $\R$. Pour tout réel $x$ :
+  \[
+    f'(x) = 2 \times 3x^2 - 5 \times 1 + 0 = 6x^2 - 5.
+  \]
+  En particulier, $f'(1) = 6 \times 1^2 - 5 = 1$.
+
+  \item \textbf{Équation de tangente.} La tangente $T_2$ a pour équation réduite :
+  \[
+    y = f'(2)(x - 2) + f(2) = 4(x - 2) - 3 = 4x - 8 - 3 = 4x - 11.
+  \]
+
+  \item \textbf{Composée affine et racine carrée.} On a $g(x) = u(3x + 1)$ avec $u(X) = \sqrt{X}$, dérivable sur $\interoo{0}{+\infty}$. Comme $3x + 1 > 0 \iff x > -\dfrac{1}{3}$, la fonction $g$ est dérivable sur $\interoo{-\frac{1}{3}}{+\infty}$. Pour tout $x \in \interoo{-\frac{1}{3}}{+\infty}$ :
+  \[
+    g'(x) = 3 \times \dfrac{1}{2\sqrt{3x + 1}} = \dfrac{3}{2\sqrt{3x + 1}}.
+  \]
+  Pour $x = 5$, on obtient $g'(5) = \dfrac{3}{2\sqrt{16}} = \dfrac{3}{2 \times 4} = \dfrac{3}{8}$.
+
+  \item \textbf{Signe de $f'$ et variations.}
+  \begin{itemize}
+    \item Sur $\interff{-3}{1}$, $f'(x) \ge 0$ (ne s'annulant qu'en $1$), donc $f$ est strictement croissante sur $\interff{-3}{1}$.
+    \item Sur $\interff{1}{6}$, $f'(x) \le 0$ (ne s'annulant qu'en $1$ et en $4$), donc $f$ est strictement décroissante sur $\interff{1}{6}$.
+    \item En $x = 1$, $f'$ s'annule en changeant de signe (de $+$ à $-$), donc $f$ admet un \textbf{maximum local} en $1$.
+    \item En $x = 4$, $f'$ s'annule \textbf{sans changer de signe} (elle reste négative de part et d'autre de $4$), donc $f$ n'admet \textbf{pas d'extremum local} en $4$.
+  \end{itemize}
+\end{enumerate}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours A — Automatismes et bases}
+% ==============================================================================
+
+\exercice{Taux de variation et nombre dérivé en un point}
+
+\begin{boitemethode}{Méthode — Calcul d'un nombre dérivé par la définition}
+Pour déterminer $f'(a)$ à partir du taux de variation, on calcule $\tau(h) = \dfrac{f(a+h) - f(a)}{h}$ pour $h \neq 0$, on simplifie algébriquement par $h$, puis on détermine la limite lorsque $h$ tend vers $0$. En présence d'une valeur absolue, on distingue les cas $h > 0$ et $h < 0$.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $f$ est définie sur $\R$ par $f(x) = x^2 - 3x + 1$.
+  \begin{enumerate}
+    \item On calcule d'abord $f(2) = 2^2 - 3 \times 2 + 1 = 4 - 6 + 1 = -1$. Pour tout réel $h \neq 0$ :
+    \[
+      f(2 + h) = (2 + h)^2 - 3(2 + h) + 1 = 4 + 4h + h^2 - 6 - 3h + 1 = h^2 + h - 1.
+    \]
+    Le taux de variation entre $2$ et $2 + h$ vaut donc :
+    \[
+      \tau(h) = \dfrac{f(2 + h) - f(2)}{h} = \dfrac{(h^2 + h - 1) - (-1)}{h} = \dfrac{h^2 + h}{h} = h + 1.
+    \]
+    \item Lorsque $h \to 0$, on a $\lim_{h \to 0} (h + 1) = 1$, qui est un nombre réel fini. Ainsi, $f$ est dérivable en $2$ et $f'(2) = 1$.
+  \end{enumerate}
+
+  \item $g$ est définie sur $\interoo{-1}{+\infty}$ par $g(x) = \dfrac{2}{x + 1}$.
+  \begin{enumerate}
+    \item On a $g(1) = \dfrac{2}{1 + 1} = 1$. Pour tout réel $h \neq 0$ tel que $1 + h > -1$ (soit $h > -2$) :
+    \[
+      g(1 + h) - g(1) = \dfrac{2}{h + 2} - 1 = \dfrac{2 - (h + 2)}{h + 2} = \dfrac{-h}{h + 2}.
+    \]
+    En divisant par $h \neq 0$, on obtient :
+    \[
+      \dfrac{g(1 + h) - g(1)}{h} = \dfrac{-h}{h(h + 2)} = -\dfrac{1}{h + 2}.
+    \]
+    \item Lorsque $h \to 0$, $-\dfrac{1}{h + 2}$ tend vers $-\dfrac{1}{2}$. Donc $g$ est dérivable en $1$ et $g'(1) = -\dfrac{1}{2}$.
+  \end{enumerate}
+
+  \item $k$ est définie sur $\R$ par $k(x) = |x| + 2x$, avec $k(0) = 0$. Pour tout réel $h \neq 0$, le taux de variation en $0$ est $\tau(h) = \dfrac{|h| + 2h}{h}$ :
+  \begin{itemize}
+    \item si $h > 0$, alors $|h| = h$, donc $\tau(h) = \dfrac{h + 2h}{h} = \dfrac{3h}{h} = 3$, d'où $\lim_{\substack{h \to 0 \\ h > 0}} \tau(h) = 3$ ;
+    \item si $h < 0$, alors $|h| = -h$, donc $\tau(h) = \dfrac{-h + 2h}{h} = \dfrac{h}{h} = 1$, d'où $\lim_{\substack{h \to 0 \\ h < 0}} \tau(h) = 1$.
+  \end{itemize}
+  Les limites à droite ($3$) et à gauche ($1$) étant différentes, le taux de variation n'admet pas de limite en $0$. La fonction $k$ n'est donc \textbf{pas dérivable en $0$}.
+\end{enumerate}
+
+\exercice{Équation réduite de tangentes}
+
+\begin{boitemethode}{Méthode — Déterminer l'équation réduite de $T_a$}
+On vérifie la dérivabilité en $a$, on calcule $f(a)$ et $f'(a)$, puis on développe l'équation $y = f'(a)(x - a) + f(a)$. Un point $M(x_M\,;\,y_M)$ appartient à $T_a$ si ses coordonnées vérifient cette équation.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $f$ est définie et dérivable sur $\R$ (fonction polynôme).
+  \begin{enumerate}
+    \item Pour tout réel $x$, $f'(x) = 3x^2 - 4x$.
+    \item \textbf{En $a = 1$} : $f(1) = 1 - 2 + 3 = 2$ et $f'(1) = 3 - 4 = -1$. L'équation réduite de $T_1$ est :
+    \[
+      T_1 : y = -1(x - 1) + 2 = -x + 3.
+    \]
+    \textbf{En $a = 0$} : $f(0) = 3$ et $f'(0) = 0$. La tangente $T_0$ est horizontale d'équation :
+    \[
+      T_0 : y = 0(x - 0) + 3 = 3.
+    \]
+  \end{enumerate}
+
+  \item $g(x) = \sqrt{x}$ est définie sur $\mathcal{D}_g = \interfo{0}{+\infty}$ et dérivable sur $\mathcal{D}_{g'} = \interoo{0}{+\infty}$, avec $g'(x) = \dfrac{1}{2\sqrt{x}}$.
+  \begin{enumerate}
+    \item Comme $4 \in \interoo{0}{+\infty}$, $g$ est dérivable en $4$ : $g(4) = \sqrt{4} = 2$ et $g'(4) = \dfrac{1}{2\sqrt{4}} = \dfrac{1}{4}$. Ainsi :
+    \[
+      T_4 : y = \dfrac{1}{4}(x - 4) + 2 = \dfrac{1}{4}x - 1 + 2 = \dfrac{1}{4}x + 1.
+    \]
+    \item Pour $x_B = 12$, on calcule $\dfrac{1}{4} \times 12 + 1 = 3 + 1 = 4 = y_B$. Donc le point $B(12\,;\,4)$ \textbf{appartient} à $T_4$.
+  \end{enumerate}
+
+  \item $h(x) = \dfrac{4}{x}$ est définie et dérivable sur $\interoo{0}{+\infty}$, avec $h'(x) = -\dfrac{4}{x^2}$.\\
+  En $a = 2$, on a $h(2) = \dfrac{4}{2} = 2$ et $h'(2) = -\dfrac{4}{2^2} = -1$. La tangente $T_2$ a donc pour équation :
+  \[
+    T_2 : y = -1(x - 2) + 2 = -x + 4.
+  \]
+  \begin{itemize}
+    \item Intersection avec l'axe des abscisses ($y = 0$) : $-x + 4 = 0 \iff x = 4$.
+    \item Intersection avec l'axe des ordonnées ($x = 0$) : $y = -0 + 4 = 4$.
+  \end{itemize}
+  La tangente $T_2$ coupe bien l'axe des abscisses en $x = 4$ et l'axe des ordonnées en $y = 4$.
+\end{enumerate}
+
+\exercice{Calcul de fonctions dérivées (usuelles et opérations)}
+
+\begin{boitemethode}{Méthode — Choisir la bonne formule et soigner les ensembles}
+On précise toujours l'ensemble de définition $\mathcal{D}$ puis l'ensemble de dérivabilité $\mathcal{D}'$ (en excluant les valeurs où un dénominateur s'annule et celles où l'intérieur d'une racine carrée s'annule). On identifie ensuite la structure de l'expression ($u+v$, $uv$, $\frac{1}{v}$, $\frac{u}{v}$ ou $g(ax+b)$).
+\end{boitemethode}
+
+\begin{enumerate}
+  \item \textbf{$f_1(x) = -2x^3 + \dfrac{5}{2}x^2 - 4x + 7$} (polynôme).\\
+  $\mathcal{D} = \R$ et $\mathcal{D}' = \R$. Pour tout $x \in \R$ :
+  \[
+    f_1'(x) = -2 \times 3x^2 + \dfrac{5}{2} \times 2x - 4 = -6x^2 + 5x - 4.
+  \]
+
+  \item \textbf{$f_2(x) = (2x - 3)\sqrt{x}$} (produit $uv$ avec $u(x) = 2x - 3$ et $v(x) = \sqrt{x}$).\\
+  $\mathcal{D} = \interfo{0}{+\infty}$ et $\mathcal{D}' = \interoo{0}{+\infty}$ (car $x \mapsto \sqrt{x}$ n'est pas dérivable en $0$).\\
+  On a $u'(x) = 2$ et $v'(x) = \dfrac{1}{2\sqrt{x}}$ sur $\interoo{0}{+\infty}$. Ainsi, pour tout $x > 0$ :
+  \[
+    f_2'(x) = 2\sqrt{x} + (2x - 3) \times \dfrac{1}{2\sqrt{x}} = \dfrac{4x + 2x - 3}{2\sqrt{x}} = \dfrac{6x - 3}{2\sqrt{x}} = \dfrac{3(2x - 1)}{2\sqrt{x}}.
+  \]
+
+  \item \textbf{$f_3(x) = \dfrac{3x - 1}{2x + 5}$} (quotient $\dfrac{u}{v}$ avec $u(x) = 3x - 1$ et $v(x) = 2x + 5$).\\
+  $v(x) = 0 \iff x = -\dfrac{5}{2}$, donc $\mathcal{D} = \mathcal{D}' = \R \setminus \left\{-\dfrac{5}{2}\right\} = \interoo{-\infty}{-\frac{5}{2}} \cup \interoo{-\frac{5}{2}}{+\infty}$.\\
+  Avec $u'(x) = 3$ et $v'(x) = 2$, pour tout $x \neq -\dfrac{5}{2}$ :
+  \[
+    f_3'(x) = \dfrac{3(2x + 5) - (3x - 1) \times 2}{(2x + 5)^2} = \dfrac{6x + 15 - 6x + 2}{(2x + 5)^2} = \dfrac{17}{(2x + 5)^2}.
+  \]
+
+  \item \textbf{$f_4(x) = \dfrac{1}{x^2 + 4}$} (inverse $\dfrac{1}{v}$ avec $v(x) = x^2 + 4$).\\
+  Pour tout réel $x$, $x^2 + 4 \ge 4 > 0$, donc le dénominateur ne s'annule jamais : $\mathcal{D} = \mathcal{D}' = \R$.\\
+  Avec $v'(x) = 2x$, pour tout $x \in \R$ :
+  \[
+    f_4'(x) = -\dfrac{v'(x)}{(v(x))^2} = -\dfrac{2x}{(x^2 + 4)^2}.
+  \]
+
+  \item \textbf{$f_5(x) = (4x - 3)^3$} (composée affine $g(4x - 3)$ avec $g(X) = X^3$ et $g'(X) = 3X^2$).\\
+  $\mathcal{D} = \mathcal{D}' = \R$. Pour tout $x \in \R$ :
+  \[
+    f_5'(x) = 4 \times 3(4x - 3)^2 = 12(4x - 3)^2.
+  \]
+
+  \item \textbf{$f_6(x) = \sqrt{5 - 2x}$} (composée affine $g(-2x + 5)$ avec $g(X) = \sqrt{X}$).\\
+  On a $5 - 2x \ge 0 \iff x \le \dfrac{5}{2}$ et $5 - 2x > 0 \iff x < \dfrac{5}{2}$.\\
+  Donc $\mathcal{D} = \interof{-\infty}{\frac{5}{2}}$ et $\mathcal{D}' = \interoo{-\infty}{\frac{5}{2}}$. Pour tout $x < \dfrac{5}{2}$ :
+  \[
+    f_6'(x) = (-2) \times \dfrac{1}{2\sqrt{5 - 2x}} = -\dfrac{1}{\sqrt{5 - 2x}}.
+  \]
+\end{enumerate}
+
+\exercice{Du signe de la dérivée aux variations}
+
+\begin{boitemethode}{Méthode — Étudier les variations à partir du signe de $f'$}
+On détermine $\mathcal{D}_f$ et $\mathcal{D}_{f'}$, on factorise $f'(x)$ (ou on étudie le signe du numérateur si le dénominateur est un carré strictement positif), puis on applique le théorème du cours \textbf{sur chaque intervalle} du domaine de dérivabilité.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $f$ est une fonction polynôme, donc définie et dérivable sur $\interff{-3}{4}$.
+  \begin{enumerate}
+    \item Pour tout $x \in \interff{-3}{4}$ :
+    \[
+      f'(x) = 6x^2 - 6x - 12 = 6(x^2 - x - 2).
+    \]
+    Or $6(x + 1)(x - 2) = 6(x^2 - 2x + x - 2) = 6(x^2 - x - 2) = f'(x)$.
+    \item $f'(x)$ est un polynôme du second degré de coefficient dominant $6 > 0$ et de racines $-1$ et $2$ (toutes deux dans $\interff{-3}{4}$). Il est donc positif à l'extérieur des racines et négatif entre $-1$ et $2$.\\
+    On calcule les valeurs aux bornes et aux extrema :
+    \begin{align*}
+      f(-3) &= 2(-27) - 3(9) - 12(-3) + 5 = -54 - 27 + 36 + 5 = -40, \\
+      f(-1) &= 2(-1) - 3(1) - 12(-1) + 5 = -2 - 3 + 12 + 5 = 12, \\
+      f(2)  &= 2(8) - 3(4) - 12(2) + 5 = 16 - 12 - 24 + 5 = -15, \\
+      f(4)  &= 2(64) - 3(16) - 12(4) + 5 = 128 - 48 - 48 + 5 = 37.
+    \end{align*}
+    \begin{center}
+    \begin{tikzpicture}
+      \tkzTabInit[lgt=2.2, espcl=2.6]{$x$/0.8, $f'(x)$/0.8, $f$/1.8}{$-3$, $-1$, $2$, $4$}
+      \tkzTabLine{, +, z, -, z, +, }
+      \tkzTabVar{-/$-40$, +/$12$, -/$-15$, +/$37$}
+    \end{tikzpicture}
+    \end{center}
+    \item Comme $f'$ s'annule en changeant de signe en $-1$ et en $2$, $f$ admet un \textbf{maximum local} égal à $12$ en $x = -1$ et un \textbf{minimum local} égal à $-15$ en $x = 2$.\\
+    Sur l'intervalle $\interff{-3}{4}$, le \textbf{minimum global} de $f$ est $-40$ (atteint en $x = -3$) et le \textbf{maximum global} de $f$ est $37$ (atteint en $x = 4$).
+  \end{enumerate}
+
+  \item $g(x) = \dfrac{x^2 + 3}{x - 1}$ est une fonction rationnelle définie et dérivable sur $\mathcal{D}_g = \mathcal{D}_{g'} = \R \setminus \{1\} = \interoo{-\infty}{1} \cup \interoo{1}{+\infty}$.
+  \begin{enumerate}
+    \item On pose $u(x) = x^2 + 3$ ($u'(x) = 2x$) et $v(x) = x - 1$ ($v'(x) = 1$). Pour tout $x \neq 1$ :
+    \[
+      g'(x) = \dfrac{2x(x - 1) - (x^2 + 3) \times 1}{(x - 1)^2} = \dfrac{2x^2 - 2x - x^2 - 3}{(x - 1)^2} = \dfrac{x^2 - 2x - 3}{(x - 1)^2}.
+    \]
+    \item Pour tout $x \neq 1$, $(x - 1)^2 > 0$, donc $g'(x)$ est du signe du trinôme $x^2 - 2x - 3$.\\
+    Son discriminant vaut $\Delta = (-2)^2 - 4 \times 1 \times (-3) = 4 + 12 = 16 > 0$, d'où les deux racines :
+    \[
+      x_1 = \dfrac{2 - 4}{2} = -1 \qquad \text{et} \qquad x_2 = \dfrac{2 + 4}{2} = 3.
+    \]
+    Le trinôme est positif à l'extérieur des racines et négatif entre $-1$ et $3$. On calcule $g(-1) = \dfrac{1 + 3}{-1 - 1} = -2$ et $g(3) = \dfrac{9 + 3}{3 - 1} = 6$.
+    \begin{center}
+    \begin{tikzpicture}
+      \tkzTabInit[lgt=2.2, espcl=2.2]{$x$/0.8, $g'(x)$/0.8, $g$/1.8}{$-\infty$, $-1$, $1$, $3$, $+\infty$}
+      \tkzTabLine{, +, z, -, d, -, z, +, }
+      \tkzTabVar{-/, +/$-2$, -D+//, -/$6$, +/}
+    \end{tikzpicture}
+    \end{center}
+    Ainsi, $g$ est strictement croissante sur $\interof{-\infty}{-1}$ et sur $\interfo{3}{+\infty}$, et strictement décroissante sur $\interfo{-1}{1}$ et sur $\interof{1}{3}$.
+    \item L'ensemble $\interff{-1}{3} \setminus \{1\} = \interfo{-1}{1} \cup \interof{1}{3}$ n'est \textbf{pas un intervalle}. D'ailleurs, $0 < 2$ alors que $g(0) = -3$ et $g(2) = 7$, donc $g(0) < g(2)$ : la fonction $g$ n'est pas décroissante sur $\interff{-1}{3} \setminus \{1\}$. Le théorème liant signe de la dérivée et sens de variation ne s'applique que sur un intervalle.
+  \end{enumerate}
+\end{enumerate}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours B — Entraînement type devoir / bac}
+% ==============================================================================
+
+\exercice{Étude complète, tangentes parallèles et position relative}
+
+\begin{boitemethode}{Méthode — Position relative et tangentes parallèles}
+\begin{itemize}
+  \item Pour étudier la position relative de $\Cf$ et d'une droite d'équation $y = mx + p$, on étudie le signe de la différence $d(x) = f(x) - (mx + p)$.
+  \item Deux droites non verticales sont parallèles si elles ont le même coefficient directeur : on résout donc $f'(x) = m$.
+\end{itemize}
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $f$ est une fonction polynôme, donc définie et dérivable sur $\R$. Pour tout réel $x$ :
+  \[
+    f'(x) = 3x^2 - 6x = 3x(x - 2).
+  \]
+  $f'(x)$ s'annule en $0$ et en $2$ ; comme $3 > 0$, $f'(x) \ge 0$ sur $\interof{-\infty}{0}$ et sur $\interfo{2}{+\infty}$, et $f'(x) \le 0$ sur $\interff{0}{2}$.\\
+  De plus, $f(0) = 4$ et $f(2) = 8 - 12 + 4 = 0$.
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=2.6]{$x$/0.8, $f'(x)$/0.8, $f$/1.8}{$-\infty$, $0$, $2$, $+\infty$}
+    \tkzTabLine{, +, z, -, z, +, }
+    \tkzTabVar{-/, +/$4$, -/$0$, +/}
+  \end{tikzpicture}
+  \end{center}
+  Comme $f'$ s'annule en changeant de signe en $0$ et en $2$, $f$ admet un \textbf{maximum local} égal à $4$ en $x = 0$ et un \textbf{minimum local} égal à $0$ en $x = 2$.
+
+  \item Au point $A$ d'abscisse $1$, on a $f(1) = 1 - 3 + 4 = 2$ et $f'(1) = 3 \times 1 \times (1 - 2) = -3$. L'équation réduite de $T_1$ est :
+  \[
+    T_1 : y = -3(x - 1) + 2 = -3x + 5.
+  \]
+
+  \item Pour tout réel $x$, on étudie le signe de la différence $d(x) = f(x) - (-3x + 5)$ :
+  \[
+    d(x) = x^3 - 3x^2 + 4 + 3x - 5 = x^3 - 3x^2 + 3x - 1 = (x - 1)^3.
+  \]
+  Comme $(x - 1)^3$ est du signe de $x - 1$ :
+  \begin{itemize}
+    \item pour $x < 1$, $d(x) < 0$, donc $\Cf$ est strictement \textbf{en dessous} de $T_1$ ;
+    \item pour $x = 1$, $d(1) = 0$, donc $\Cf$ et $T_1$ se coupent au point $A(1\,;\,2)$ ;
+    \item pour $x > 1$, $d(x) > 0$, donc $\Cf$ est strictement \textbf{au-dessus} de $T_1$.
+  \end{itemize}
+  On remarque que la courbe $\Cf$ \textbf{traverse} sa tangente $T_1$ au point $A(1\,;\,2)$.
+
+  \item La droite $\mathcal{D} : y = 9x - 2$ a pour coefficient directeur $9$. La tangente à $\Cf$ au point d'abscisse $a$ est parallèle à $\mathcal{D}$ si et seulement si $f'(a) = 9$ :
+  \[
+    3a^2 - 6a = 9 \iff 3(a^2 - 2a - 3) = 0 \iff a^2 - 2a - 3 = 0.
+  \]
+  Le discriminant vaut $\Delta = (-2)^2 - 4 \times 1 \times (-3) = 16$, d'où deux solutions : $a_1 = -1$ et $a_2 = 3$.
+  \begin{itemize}
+    \item Pour $a = -1$ : $f(-1) = -1 - 3 + 4 = 0$, point $P(-1\,;\,0)$, tangente $T_{-1} : y = 9(x + 1) + 0 = 9x + 9$.
+    \item Pour $a = 3$ : $f(3) = 27 - 27 + 4 = 4$, point $Q(3\,;\,4)$, tangente $T_3 : y = 9(x - 3) + 4 = 9x - 23$.
+  \end{itemize}
+\end{enumerate}
+
+\exercice{Étude d'une fonction rationnelle}
+
+\begin{boitemethode}{Méthode — Quotient à dénominateur strictement positif}
+On vérifie d'abord que le dénominateur $x^2 + 1$ ne s'annule pas sur $\R$. Pour démontrer un encadrement global sur $\R$ sans limite à l'infini, on combine les variations sur chaque intervalle avec le signe évident de $f(x)$.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item Pour tout réel $x$, $x^2 + 1 \ge 1 > 0$, donc le dénominateur ne s'annule jamais. Comme quotient de deux fonctions polynômes à dénominateur non nul, $f$ est définie et dérivable sur $\mathcal{D}_f = \mathcal{D}_{f'} = \R$.\\
+  On pose $u(x) = 4x$ ($u'(x) = 4$) et $v(x) = x^2 + 1$ ($v'(x) = 2x$). Pour tout réel $x$ :
+  \[
+    f'(x) = \dfrac{4(x^2 + 1) - 4x(2x)}{(x^2 + 1)^2} = \dfrac{4x^2 + 4 - 8x^2}{(x^2 + 1)^2} = \dfrac{4 - 4x^2}{(x^2 + 1)^2} = \dfrac{4(1 - x^2)}{(x^2 + 1)^2}.
+  \]
+
+  \item Pour tout réel $x$, $(x^2 + 1)^2 > 0$, donc $f'(x)$ a le signe de $4(1 - x^2) = 4(1 - x)(1 + x)$. Ce trinôme (de coefficient dominant $-4 < 0$) s'annule en $-1$ et $1$ ; il est positif sur $\interff{-1}{1}$ et négatif sur $\interof{-\infty}{-1}$ et $\interfo{1}{+\infty}$.\\
+  Aux bornes de $\interff{-4}{4}$ et aux extrema :
+  $f(-4) = -\dfrac{16}{17}$, $f(-1) = -2$, $f(1) = 2$, $f(4) = \dfrac{16}{17}$.
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=2.6]{$x$/0.8, $f'(x)$/0.8, $f$/2.0}{$-4$, $-1$, $1$, $4$}
+    \tkzTabLine{, -, z, +, z, -, }
+    \tkzTabVar{+/ $-\dfrac{16}{17}$, -/$-2$, +/$2$, -/ $\dfrac{16}{17}$}
+  \end{tikzpicture}
+  \end{center}
+
+  \item D'après le signe de $f'$ sur $\R$, $f$ est décroissante sur $\interof{-\infty}{-1}$, croissante sur $\interff{-1}{1}$ et décroissante sur $\interfo{1}{+\infty}$ :
+  \begin{itemize}
+    \item si $x \le -1$, alors $f(x) \ge f(-1) = -2$ et, comme $x < 0$ et $x^2 + 1 > 0$, $f(x) < 0 < 2$ ;
+    \item si $-1 \le x \le 1$, alors $-2 = f(-1) \le f(x) \le f(1) = 2$ ;
+    \item si $x \ge 1$, alors $f(x) \le f(1) = 2$ et, comme $x > 0$ et $x^2 + 1 > 0$, $f(x) > 0 > -2$.
+  \end{itemize}
+  Dans tous les cas, pour tout réel $x$, $-2 \le f(x) \le 2$. Le minimum global $-2$ est atteint uniquement pour $x = -1$ et le maximum global $2$ est atteint uniquement pour $x = 1$.
+
+  \item En $a = 0$, $f(0) = 0$ et $f'(0) = \dfrac{4}{1} = 4$, donc la tangente $T_0$ a pour équation $y = 4x$.\\
+  Pour tout réel $x$ :
+  \[
+    f(x) - 4x = \dfrac{4x - 4x(x^2 + 1)}{x^2 + 1} = \dfrac{-4x^3}{x^2 + 1}.
+  \]
+  Comme $x^2 + 1 > 0$, $f(x) - 4x$ est du signe de $-4x^3$, donc de signe opposé à $x$ :
+  \begin{itemize}
+    \item pour $x < 0$, $f(x) - 4x > 0$, donc $\Cf$ est strictement \textbf{au-dessus} de $T_0$ ;
+    \item pour $x = 0$, $\Cf$ et $T_0$ se coupent en l'origine $O(0\,;\,0)$ ;
+    \item pour $x > 0$, $f(x) - 4x < 0$, donc $\Cf$ est strictement \textbf{en dessous} de $T_0$.
+  \end{itemize}
+
+  \item Comme $5(x^2 + 1) > 0$ pour tout réel $x$, on résout par équivalences :
+  \begin{align*}
+    \dfrac{4x}{x^2 + 1} \ge \dfrac{8}{5}
+    &\iff 20x \ge 8(x^2 + 1) \\
+    &\iff 8x^2 - 20x + 8 \le 0 \\
+    &\iff 2x^2 - 5x + 2 \le 0.
+  \end{align*}
+  Le discriminant de $2x^2 - 5x + 2$ vaut $\Delta = (-5)^2 - 4 \times 2 \times 2 = 25 - 16 = 9$, d'où les racines $x_1 = \dfrac{5 - 3}{4} = \dfrac{1}{2}$ et $x_2 = \dfrac{5 + 3}{4} = 2$. Le coefficient dominant $2$ étant positif, le trinôme est négatif ou nul entre ses racines. L'ensemble des solutions est donc $\mathcal{S} = \interff{\dfrac{1}{2}}{2}$.
+\end{enumerate}
+
+\exercice{Optimisation géométrique : minimiser la surface d'une boîte}
+
+\begin{boitemethode}{Méthode — Résoudre un problème d'optimisation}
+On exprime la contrainte (ici le volume) pour ramener la grandeur à optimiser à une fonction $S$ d'une seule variable $x$, puis on étudie le signe de $S'(x)$ sur l'intervalle autorisé.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item Le volume de la boîte parallélépipédique à base carrée de côté $x > 0$ et de hauteur $h$ est $V = x^2 h$. La contrainte $V = 32$ donne donc :
+  \[
+    h = \dfrac{32}{x^2}.
+  \]
+
+  \item La boîte étant sans couvercle, la surface de carton se compose d'un fond carré d'aire $x^2$ et de quatre faces latérales rectangulaires d'aire $xh$ chacune. Pour tout $x \in \interoo{0}{+\infty}$ :
+  \[
+    S(x) = x^2 + 4xh = x^2 + 4x \times \dfrac{32}{x^2} = x^2 + \dfrac{128}{x}.
+  \]
+
+  \item Sur $\interoo{0}{+\infty}$, les fonctions $x \mapsto x^2$ et $x \mapsto \dfrac{1}{x}$ sont dérivables, donc $S$ est définie et dérivable sur $\mathcal{D}_S = \mathcal{D}_{S'} = \interoo{0}{+\infty}$. Pour tout $x > 0$ :
+  \[
+    S'(x) = 2x - \dfrac{128}{x^2} = \dfrac{2x^3 - 128}{x^2} = \dfrac{2(x^3 - 64)}{x^2}.
+  \]
+
+  \item En développant le membre de droite, pour tout réel $x$ :
+  \[
+    (x - 4)(x^2 + 4x + 16) = x^3 + 4x^2 + 16x - 4x^2 - 16x - 64 = x^3 - 64.
+  \]
+
+  \item Le trinôme $x^2 + 4x + 16$ a pour discriminant $\Delta = 4^2 - 4 \times 1 \times 16 = 16 - 64 = -48 < 0$ et son coefficient dominant est $1 > 0$. Il est donc \textbf{strictement positif} pour tout réel $x$.\\
+  Comme $\dfrac{2}{x^2} > 0$ sur $\interoo{0}{+\infty}$, $S'(x) = \dfrac{2(x - 4)(x^2 + 4x + 16)}{x^2}$ est du signe de $x - 4$ sur $\interoo{0}{+\infty}$.\\
+  On calcule $S(4) = 4^2 + \dfrac{128}{4} = 16 + 32 = 48$.
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=3.0]{$x$/0.8, $S'(x)$/0.8, $S$/1.8}{$0$, $4$, $+\infty$}
+    \tkzTabLine{d, -, z, +, }
+    \tkzTabVar{D+/, -/$48$, +/}
+  \end{tikzpicture}
+  \end{center}
+
+  \item D'après le tableau de variations, $S$ admet un minimum global sur $\interoo{0}{+\infty}$ atteint pour $x = 4\text{ dm}$. La hauteur correspondante est $h = \dfrac{32}{4^2} = 2\text{ dm}$, et la surface minimale de carton est $S(4) = 48\text{ dm}^2$.
+\end{enumerate}
+
+\exercice{Modélisation économique : coût de production et bénéfice}
+
+\begin{boitemethode}{Méthode — Étude de fonctions économiques sur un intervalle fermé}
+Les fonctions $C$, $R$ et $B$ sont polynomiales, donc dérivables sur $\interff{1}{12}$. Un discriminant strictement négatif sur $C'$ garantit un signe constant (donc une monotonie stricte) ; pour $B$, on dresse le tableau complet sur $\interff{1}{12}$ en incluant les valeurs aux bornes.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $C$ est une fonction polynôme, donc définie et dérivable sur $\interff{1}{12}$. Pour tout $x \in \interff{1}{12}$ :
+  \[
+    C'(x) = 3x^2 - 30x + 88.
+  \]
+  Le discriminant de ce trinôme est $\Delta = (-30)^2 - 4 \times 3 \times 88 = 900 - 1056 = -156 < 0$. Comme son coefficient dominant $3$ est strictement positif, on a $C'(x) > 0$ pour tout $x \in \interff{1}{12}$. Le coût total de production $C$ est donc \textbf{strictement croissant} sur $\interff{1}{12}$.
+
+  \item Chaque tonne étant vendue $40$ milliers d'euros, la recette pour $x$ tonnes est $R(x) = 40x$ (en milliers d'euros). Le bénéfice vaut donc :
+  \[
+    B(x) = R(x) - C(x) = 40x - (x^3 - 15x^2 + 88x + 20) = -x^3 + 15x^2 - 48x - 20.
+  \]
+
+  \item $B$ est une fonction polynôme, donc définie et dérivable sur $\interff{1}{12}$. Pour tout $x \in \interff{1}{12}$ :
+  \[
+    B'(x) = -3x^2 + 30x - 48 = -3(x^2 - 10x + 16).
+  \]
+  Le discriminant de $x^2 - 10x + 16$ est $\Delta = (-10)^2 - 4 \times 1 \times 16 = 100 - 64 = 36 = 6^2$, d'où les deux racines $x_1 = \dfrac{10 - 6}{2} = 2$ et $x_2 = \dfrac{10 + 6}{2} = 8$ (toutes deux dans $\interff{1}{12}$).\\
+  Comme le coefficient dominant de $B'(x)$ est $-3 < 0$, $B'(x)$ est positif sur $\interff{2}{8}$ et négatif sur $\interff{1}{2}$ et sur $\interff{8}{12}$.\\
+  Valeurs remarquables :
+  \begin{align*}
+    B(1)  &= -1 + 15 - 48 - 20 = -54, \\
+    B(2)  &= -8 + 60 - 96 - 20 = -64, \\
+    B(8)  &= -512 + 960 - 384 - 20 = 44, \\
+    B(12) &= -1728 + 2160 - 576 - 20 = -164.
+  \end{align*}
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=2.5, deltacl=0.8]{$x$/0.8, $B'(x)$/0.8, $B$/1.8}{$1$, $2$, $8$, $12$}
+    \tkzTabLine{, -, z, +, z, -, }
+    \tkzTabVar{+/$-54$, -/$-64$, +/$44$, -/$-164$}
+  \end{tikzpicture}
+  \end{center}
+
+  \item D'après le tableau de variations, le bénéfice maximal est atteint pour une production de \textbf{$8$ tonnes} d'alliage. Il s'élève à $44$ milliers d'euros, soit \textbf{$44\,000$ euros}.
+
+  \item Pour $x = 8$, le coût marginal vaut :
+  \[
+    C'(8) = 3 \times 8^2 - 30 \times 8 + 88 = 192 - 240 + 88 = 40.
+  \]
+  Il est bien égal au prix de vente unitaire de $40$ milliers d'euros (ce qui s'explique par $B'(x) = R'(x) - C'(x) = 40 - C'(x)$, donc $B'(8) = 0 \iff C'(8) = 40$).
+
+  \item Pour $x = 10$ tonnes :
+  \[
+    B(10) = -10^3 + 15 \times 10^2 - 48 \times 10 - 20 = -1000 + 1500 - 480 - 20 = 0.
+  \]
+  L'entreprise atteint donc exactement l'équilibre financier pour $10$ tonnes produites.
+\end{enumerate}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours C — Approfondissement et prise d'initiative}
+% ==============================================================================
+
+\exercice{Détermination d'une fonction polynôme et tangente issue d'un point}
+
+\begin{boitemethode}{Méthode — Traduire des conditions géométriques et chercher une tangente issue d'un point}
+\begin{itemize}
+  \item Un point $M(x_0\,;\,y_0) \in \Cf$ donne $f(x_0) = y_0$ ; une tangente de pente $m$ en $x_0$ donne $f'(x_0) = m$.
+  \item Pour trouver toutes les tangentes $T_a$ passant par un point donné $A(x_A\,;\,y_A)$, on écrit l'équation générale de $T_a$ et on résout l'équation d'inconnue $a$ : $y_A = f'(a)(x_A - a) + f(a)$.
+\end{itemize}
+\end{boitemethode}
+
+\begin{enumerate}
+  \item $f$ est une fonction polynôme, donc dérivable sur $\R$, et pour tout réel $x$ :
+  \[
+    f'(x) = 3ax^2 + 2bx + c.
+  \]
+  Les quatre conditions se traduisent respectivement par :
+  \begin{itemize}
+    \item $A(0\,;\,-1) \in \Cf \iff f(0) = -1 \iff d = -1$ ;
+    \item pente de $T_0$ égale à $12 \iff f'(0) = 12 \iff c = 12$ ;
+    \item tangente horizontale en $1 \iff f'(1) = 0 \iff 3a + 2b + c = 0$, soit $3a + 2b = -12$ ;
+    \item $B(2\,;\,3) \in \Cf \iff f(2) = 3 \iff 8a + 4b + 2c + d = 3$, soit $8a + 4b + 24 - 1 = 3$, c'est-à-dire $8a + 4b = -20$, ou encore $2a + b = -5$.
+  \end{itemize}
+  On résout le système linéaire :
+  \begin{align*}
+    \begin{cases}
+      3a + 2b = -12 \\
+      2a + b = -5
+    \end{cases}
+    &\iff
+    \begin{cases}
+      b = -5 - 2a \\
+      3a + 2(-5 - 2a) = -12
+    \end{cases} \\
+    &\iff
+    \begin{cases}
+      -a - 10 = -12 \\
+      b = -5 - 2a
+    \end{cases}
+    \iff
+    \begin{cases}
+      a = 2 \\
+      b = -9.
+    \end{cases}
+  \end{align*}
+  On obtient donc de façon unique $f(x) = 2x^3 - 9x^2 + 12x - 1$ (avec $a = 2 \neq 0$).
+
+  \item Pour tout réel $x$, $f'(x) = 6x^2 - 18x + 12 = 6(x^2 - 3x + 2) = 6(x - 1)(x - 2)$.\\
+  $f'(x)$ est positif sur $\interof{-\infty}{1}$ et sur $\interfo{2}{+\infty}$, et négatif sur $\interff{1}{2}$.\\
+  On calcule $f(1) = 2 - 9 + 12 - 1 = 4$ et $f(2) = 16 - 36 + 24 - 1 = 3$.
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=2.6]{$x$/0.8, $f'(x)$/0.8, $f$/1.8}{$-\infty$, $1$, $2$, $+\infty$}
+    \tkzTabLine{, +, z, -, z, +, }
+    \tkzTabVar{-/, +/$4$, -/$3$, +/}
+  \end{tikzpicture}
+  \end{center}
+  La dérivée $f'$ s'annule en changeant de signe en $1$ et en $2$ : $f$ admet donc bien un \textbf{maximum local} égal à $4$ en $x = 1$, ainsi qu'un \textbf{minimum local} égal à $3$ en $x = 2$.
+
+  \item Soit $a \in \R$. La tangente $T_a$ à $\Cf$ au point d'abscisse $a$ a pour équation $y = f'(a)(x - a) + f(a)$. Elle passe par le point $A(0\,;\,-1)$ si et seulement si :
+  \[
+    -1 = f'(a)(0 - a) + f(a) \iff f(a) - a\,f'(a) = -1.
+  \]
+  Or :
+  \[
+    f(a) - a\,f'(a) = (2a^3 - 9a^2 + 12a - 1) - a(6a^2 - 18a + 12) = -4a^3 + 9a^2 - 1.
+  \]
+  L'équation devient donc :
+  \[
+    -4a^3 + 9a^2 - 1 = -1 \iff -4a^3 + 9a^2 = 0 \iff a^2(-4a + 9) = 0,
+  \]
+  ce qui donne $a = 0$ (la tangente $T_0$ déjà connue) ou $a = \dfrac{9}{4}$.\\
+  Il existe donc \textbf{une unique autre tangente} passant par $A$, au point d'abscisse $a = \dfrac{9}{4}$. Calculons son équation réduite :
+  \begin{align*}
+    f'\!\left(\dfrac{9}{4}\right) &= 6\left(\dfrac{9}{4} - 1\right)\left(\dfrac{9}{4} - 2\right) = 6 \times \dfrac{5}{4} \times \dfrac{1}{4} = \dfrac{30}{16} = \dfrac{15}{8}, \\
+    f\!\left(\dfrac{9}{4}\right)  &= 2 \times \dfrac{729}{64} - 9 \times \dfrac{81}{16} + 12 \times \dfrac{9}{4} - 1 = \dfrac{729 - 1458 + 864 - 32}{32} = \dfrac{103}{32}.
+  \end{align*}
+  L'équation réduite de $T_{\frac{9}{4}}$ est alors :
+  \[
+    y = \dfrac{15}{8}\left(x - \dfrac{9}{4}\right) + \dfrac{103}{32} = \dfrac{15}{8}x - \dfrac{135}{32} + \dfrac{103}{32} = \dfrac{15}{8}x - 1.
+  \]
+  (On vérifie immédiatement que pour $x = 0$, $y = -1$, donc $A \in T_{\frac{9}{4}}$.)
+\end{enumerate}
+
+\exercice{Famille de fonctions à paramètre et lieu des extrema}
+
+\begin{boitemethode}{Méthode — Étude paramétrique et lieu géométrique}
+On dérive par rapport à la variable $x$ en traitant $m$ comme une constante. Pour discuter le signe de $f_m'(x)$, on sépare les valeurs du paramètre selon l'existence de racines. Pour vérifier qu'un point $M_m(x_m\,;\,y_m)$ appartient à une courbe $\Gamma : y = g(x)$, on vérifie directement que $y_m = g(x_m)$.
+\end{boitemethode}
+
+\begin{enumerate}
+  \item Pour tout réel $m$, $f_m(0) = 0^3 - 3m \times 0 + 2 = 2$, qui ne dépend pas de $m$. Ainsi, toutes les courbes $\mathcal{C}_m$ passent par le point fixe $I(0\,;\,2)$.
+
+  \item Pour tout réel $m$, $f_m$ est une fonction polynôme, donc définie et dérivable sur $\R$. Pour tout réel $x$ :
+  \[
+    f_m'(x) = 3x^2 - 3m = 3(x^2 - m).
+  \]
+  \textbf{Cas 1 : $m \le 0$.} Alors $-m \ge 0$, donc pour tout réel $x$, $f_m'(x) = 3x^2 - 3m \ge 0$ (ne s'annulant éventuellement qu'en $x = 0$ si $m = 0$). La fonction $f_m$ est donc \textbf{strictement croissante} sur $\R$.
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=4.5]{$x$/0.8, $f_m'(x)$/0.8, $f_m$/1.6}{$-\infty$, $+\infty$}
+    \tkzTabLine{, +, }
+    \tkzTabVar{-/, +/}
+  \end{tikzpicture}
+  \end{center}
+  \textit{(Remarque : pour $m = 0$, $f_0'(x) = 3x^2$ s'annule en $0$ sans changer de signe.)}
+
+  \smallskip
+  \textbf{Cas 2 : $m > 0$.} Alors $f_m'(x) = 3\left(x - \sqrt{m}\right)\left(x + \sqrt{m}\right)$ s'annule en $-\sqrt{m}$ et en $\sqrt{m}$. Comme $3 > 0$, $f_m'(x)$ est positif à l'extérieur des racines et négatif entre $-\sqrt{m}$ et $\sqrt{m}$.\\
+  On calcule les valeurs aux extrema (en utilisant $\left(\sqrt{m}\right)^3 = m\sqrt{m}$) :
+  \begin{align*}
+    f_m\!\left(-\sqrt{m}\right) &= \left(-\sqrt{m}\right)^3 - 3m\left(-\sqrt{m}\right) + 2 = -m\sqrt{m} + 3m\sqrt{m} + 2 = 2 + 2m\sqrt{m}, \\
+    f_m\!\left(\sqrt{m}\right)  &= \left(\sqrt{m}\right)^3 - 3m\sqrt{m} + 2 = m\sqrt{m} - 3m\sqrt{m} + 2 = 2 - 2m\sqrt{m}.
+  \end{align*}
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.2, espcl=3.0]{$x$/0.8, $f_m'(x)$/0.8, $f_m$/2.0}{$-\infty$, $-\sqrt{m}$, $\sqrt{m}$, $+\infty$}
+    \tkzTabLine{, +, z, -, z, +, }
+    \tkzTabVar{-/, +/$2 + 2m\sqrt{m}$, -/$2 - 2m\sqrt{m}$, +/}
+  \end{tikzpicture}
+  \end{center}
+
+  \item D'après l'étude précédente, $f_m'$ s'annule en changeant de signe si et seulement si \textbf{$m > 0$}. Ainsi, $f_m$ admet des extrema locaux exactement pour $m \in \interoo{0}{+\infty}$.
+
+  \item On suppose $m > 0$.
+  \begin{enumerate}
+    \item D'après le tableau de variations, les deux points d'extremum ont pour coordonnées exactes :
+    \[
+      M_m\!\left(-\sqrt{m}\,;\,2 + 2m\sqrt{m}\right)
+      \qquad \text{et} \qquad
+      N_m\!\left(\sqrt{m}\,;\,2 - 2m\sqrt{m}\right).
+    \]
+    \item Les coordonnées du milieu de $[M_m N_m]$ sont :
+    \[
+      x_{\text{mil}} = \dfrac{-\sqrt{m} + \sqrt{m}}{2} = 0
+      \qquad \text{et} \qquad
+      y_{\text{mil}} = \dfrac{(2 + 2m\sqrt{m}) + (2 - 2m\sqrt{m})}{2} = \dfrac{4}{2} = 2.
+    \]
+    Le milieu de $[M_m N_m]$ est bien le point fixe $I(0\,;\,2)$ quel que soit $m > 0$.
+    \item Vérifions que les coordonnées de $M_m$ et de $N_m$ satisfont l'équation $y = -2x^3 + 2$ :
+    \begin{itemize}
+      \item pour $M_m$ ($x = -\sqrt{m}$) : $-2\left(-\sqrt{m}\right)^3 + 2 = -2\left(-m\sqrt{m}\right) + 2 = 2 + 2m\sqrt{m} = y_{M_m}$ ;
+      \item pour $N_m$ ($x = \sqrt{m}$) : $-2\left(\sqrt{m}\right)^3 + 2 = -2m\sqrt{m} + 2 = 2 - 2m\sqrt{m} = y_{N_m}$.
+    \end{itemize}
+    Ainsi, pour tout $m > 0$, les points $M_m$ et $N_m$ appartiennent tous deux à la courbe fixe $\Gamma : y = -2x^3 + 2$.
+    \item Le minimum local est égal à $0$ si et seulement si :
+    \[
+      2 - 2m\sqrt{m} = 0 \iff m\sqrt{m} = 1.
+    \]
+    Comme $m > 0$, cette équation équivaut (en élevant au carré deux nombres positifs) à $m^3 = 1$, dont l'unique solution réelle est \textbf{$m = 1$}.
+  \end{enumerate}
+
+  \item Pour tout réel $m$, au point d'abscisse $1$, on a :
+  \[
+    f_m(1) = 1 - 3m + 2 = 3 - 3m \qquad \text{et} \qquad f_m'(1) = 3 \times 1^2 - 3m = 3 - 3m.
+  \]
+  L'équation réduite de la tangente $T_1$ à $\mathcal{C}_m$ au point d'abscisse $1$ est donc :
+  \[
+    y = (3 - 3m)(x - 1) + (3 - 3m) = (3 - 3m)x - (3 - 3m) + (3 - 3m) = (3 - 3m)x.
+  \]
+  Cette droite est linéaire (son ordonnée à l'origine est nulle) : quel que soit le réel $m$, la tangente $T_1$ passe par l'origine $O(0\,;\,0)$.
+\end{enumerate}
+
+\end{document}

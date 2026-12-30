@@ -1,0 +1,277 @@
+% !TEX program = lualatex
+\documentclass[11pt,a4paper]{article}
+\input{../../preambule.tex}
+\tkzTabSetup[doubledistance=2pt]
+
+% En-têtes personnalisés
+\fancyhead[L]{Première Spécialité Mathématiques}
+\fancyhead[R]{Chapitre 04 — Dérivation : Exercices}
+
+% Commande de titre d'exercice sobre (photocopie N&B)
+\newcounter{numexo}
+\newcommand{\exercice}[1]{%
+  \stepcounter{numexo}%
+  \par\medskip\noindent\textbf{Exercice \thenumexo\ — #1}\par\smallskip
+}
+
+\begin{document}
+
+\begin{center}
+  \rule{\linewidth}{0.8pt}\\[4pt]
+  {\Large\bfseries Chapitre 04 — Dérivation locale et globale}\\[3pt]
+  {\large Fiche d'exercices}\\[2pt]
+  \rule{\linewidth}{0.8pt}
+\end{center}
+
+\medskip
+
+% ==============================================================================
+\section*{Questions flash (sans calculatrice)}
+% ==============================================================================
+
+\begin{boitecours}{Entraînement rapide — 5 questions flash}
+\begin{enumerate}
+  \item \textbf{Lecture graphique.} On a tracé ci-dessous la courbe représentative $\Cf$ d'une fonction $f$ définie et dérivable sur $\interff{-1}{3{,}5}$, ainsi que ses tangentes $T_0$ au point $A(0\,;\,2)$ et $T_3$ au point $B(3\,;\,2)$. Lire graphiquement $f(0)$, $f'(0)$, $f(3)$ et $f'(3)$.
+
+  \begin{center}
+  \begin{tikzpicture}[scale=0.82]
+    % Grille et axes
+    \draw[very thin, black!20] (-1.5,-1.5) grid (4.2,4.2);
+    \draw[->, thick] (-1.5,0) -- (4.3,0) node[right] {$x$};
+    \draw[->, thick] (0,-1.5) -- (0,4.3) node[above] {$y$};
+
+    % Tangente T_0 : y = 2 (tracée avant les graduations pour ne pas masquer le 2)
+    \draw[tangente] (-1.3,2) -- (1.6,2);
+    \node[above, font=\footnotesize] at (-0.85,2.08) {$T_0$};
+
+    % Tangente T_3 : y = 3x - 7
+    \draw[tangente] (1.85,-1.45) -- (3.65,3.95);
+    \node[right, font=\footnotesize] at (3.55,3.6) {$T_3$};
+
+    % Courbe f(x) = x^3/3 - x^2 + 2 sur [-1 ; 3,5]
+    \draw[courbe, very thick, domain=-1:3.5, samples=120]
+      plot (\x, {(\x)^3/3 - (\x)^2 + 2});
+    \node[above left, font=\small, fill=white, inner sep=1pt] at (3.25,3.7) {$\Cf$};
+
+    % Graduations (avec fond blanc pour une lisibilité parfaite)
+    \foreach \x in {-1,1,2,3,4}
+      \draw (\x,0.08) -- (\x,-0.08) node[below, font=\footnotesize, fill=white, inner sep=1pt] {$\x$};
+    \foreach \y in {-1,1,2,3,4}
+      \draw (0.08,\y) -- (-0.08,\y) node[left=1.5pt, font=\footnotesize, fill=white, inner sep=1pt] {$\y$};
+    \node[below left, font=\footnotesize, fill=white, inner sep=1pt] at (-0.05,-0.05) {$0$};
+
+    % Points remarquables
+    \fill (0,2) circle (2.2pt) node[above right=1pt, font=\footnotesize] {$A$};
+    \fill (3,2) circle (2.2pt) node[below right=1pt, font=\footnotesize] {$B$};
+    \fill (2,-1) circle (1.8pt);
+    \node[below right, font=\footnotesize, fill=white, inner sep=1pt] at (2.05,-1) {$(2\,;\,-1)$};
+  \end{tikzpicture}
+  \end{center}
+
+  \item \textbf{Dérivée d'un polynôme.} Soit $f$ définie sur $\R$ par $f(x) = 2x^3 - 5x + 4$. Déterminer $f'(x)$ pour tout réel $x$, puis calculer $f'(1)$.
+
+  \item \textbf{Équation de tangente.} Une fonction $f$ dérivable sur $\R$ vérifie $f(2) = -3$ et $f'(2) = 4$. Déterminer l'équation réduite de la tangente $T_2$ à $\Cf$ au point d'abscisse $2$.
+
+  \item \textbf{Composée affine et racine carrée.} Soit $g$ définie sur $\interfo{-\frac{1}{3}}{+\infty}$ par $g(x) = \sqrt{3x + 1}$. Indiquer son ensemble de dérivabilité, exprimer $g'(x)$ puis calculer $g'(5)$.
+
+  \item \textbf{Signe de $f'$ et variations.} On donne le tableau de signes de la dérivée $f'$ d'une fonction $f$ définie et dérivable sur $\interff{-3}{6}$ :
+  \begin{center}
+  \begin{tikzpicture}
+    \tkzTabInit[lgt=2.4, espcl=2.4]{$x$/0.8, $f'(x)$/0.8}{$-3$, $1$, $4$, $6$}
+    \tkzTabLine{, +, z, -, z, -, }
+  \end{tikzpicture}
+  \end{center}
+  Préciser le sens de variation de $f$ sur $\interff{-3}{6}$. La fonction $f$ admet-elle un extremum local en $1$ ? En $4$ ? Justifier brièvement.
+\end{enumerate}
+\end{boitecours}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours A — Automatismes et bases}
+% ==============================================================================
+
+\exercice{Taux de variation et nombre dérivé en un point}
+\begin{enumerate}
+  \item Soit $f$ la fonction définie sur $\R$ par $f(x) = x^2 - 3x + 1$.
+  \begin{enumerate}
+    \item Pour tout réel $h \neq 0$, calculer et simplifier le taux de variation $\tau(h) = \dfrac{f(2 + h) - f(2)}{h}$.
+    \item En déduire que $f$ est dérivable en $2$ et donner la valeur du nombre dérivé $f'(2)$.
+  \end{enumerate}
+  \item Soit $g$ la fonction définie sur $\interoo{-1}{+\infty}$ par $g(x) = \dfrac{2}{x + 1}$.
+  \begin{enumerate}
+    \item Pour tout réel $h \neq 0$ tel que $1 + h > -1$, montrer que $\dfrac{g(1 + h) - g(1)}{h} = -\dfrac{1}{h + 2}$.
+    \item En déduire la valeur du nombre dérivé $g'(1)$.
+  \end{enumerate}
+  \item On considère la fonction $k$ définie sur $\R$ par $k(x) = |x| + 2x$.\\
+  Calculer le taux de variation de $k$ entre $0$ et $h$ en distinguant les cas $h > 0$ et $h < 0$. La fonction $k$ est-elle dérivable en $0$ ?
+\end{enumerate}
+
+\exercice{Équation réduite de tangentes}
+\begin{enumerate}
+  \item Soit $f$ la fonction définie sur $\R$ par $f(x) = x^3 - 2x^2 + 3$.
+  \begin{enumerate}
+    \item Déterminer $f'(x)$ pour tout réel $x$.
+    \item Déterminer l'équation réduite de la tangente $T_1$ à $\Cf$ au point d'abscisse $1$, puis celle de la tangente $T_0$ au point d'abscisse $0$.
+  \end{enumerate}
+  \item Soit $g$ la fonction racine carrée, définie sur $\interfo{0}{+\infty}$ par $g(x) = \sqrt{x}$.
+  \begin{enumerate}
+    \item Déterminer l'équation réduite de la tangente $T_4$ à $\Cg$ au point d'abscisse $4$.
+    \item Le point $B(12\,;\,4)$ appartient-il à la tangente $T_4$ ?
+  \end{enumerate}
+  \item Soit $h$ la fonction définie sur $\interoo{0}{+\infty}$ par $h(x) = \dfrac{4}{x}$.\\
+  Déterminer l'équation réduite de la tangente $T_2$ à la courbe de $h$ au point d'abscisse $2$, puis vérifier qu'elle coupe l'axe des abscisses en $x = 4$ et l'axe des ordonnées en $y = 4$.
+\end{enumerate}
+
+\exercice{Calcul de fonctions dérivées (usuelles et opérations)}
+Pour chacune des fonctions suivantes, préciser l'ensemble de définition $\mathcal{D}$, l'ensemble de dérivabilité $\mathcal{D}'$, puis calculer la fonction dérivée (en simplifiant l'expression obtenue) :
+
+\smallskip
+\noindent
+\begin{tabular}{@{}p{5.9cm}p{5.0cm}p{4.8cm}@{}}
+  1.\ $f_1(x) = -2x^3 + \dfrac{5}{2}x^2 - 4x + 7$ &
+  2.\ $f_2(x) = (2x - 3)\sqrt{x}$ &
+  3.\ $f_3(x) = \dfrac{3x - 1}{2x + 5}$ \\[12pt]
+  4.\ $f_4(x) = \dfrac{1}{x^2 + 4}$ &
+  5.\ $f_5(x) = (4x - 3)^3$ &
+  6.\ $f_6(x) = \sqrt{5 - 2x}$
+\end{tabular}
+\smallskip
+
+\exercice{Du signe de la dérivée aux variations}
+\begin{enumerate}
+  \item Soit $f$ la fonction définie sur $\interff{-3}{4}$ par $f(x) = 2x^3 - 3x^2 - 12x + 5$.
+  \begin{enumerate}
+    \item Calculer $f'(x)$ et vérifier que $f'(x) = 6(x + 1)(x - 2)$.
+    \item Étudier le signe de $f'(x)$ sur $\interff{-3}{4}$, puis dresser le tableau de signes de $f'$ et de variations de $f$.
+    \item Préciser les extrema locaux de $f$, ainsi que le minimum et le maximum de $f$ sur $\interff{-3}{4}$.
+  \end{enumerate}
+  \item Soit $g$ la fonction définie sur $\R \setminus \{1\}$ par $g(x) = \dfrac{x^2 + 3}{x - 1}$.
+  \begin{enumerate}
+    \item Montrer que, pour tout réel $x \neq 1$, $g'(x) = \dfrac{x^2 - 2x - 3}{(x - 1)^2}$.
+    \item Étudier le signe de $g'(x)$ sur chacun des intervalles $\interoo{-\infty}{1}$ et $\interoo{1}{+\infty}$, puis dresser le tableau de variations de $g$ sur $\R \setminus \{1\}$.
+    \item Expliquer pourquoi l'on ne peut pas dire que $g$ est décroissante sur $\interff{-1}{3} \setminus \{1\}$.
+  \end{enumerate}
+\end{enumerate}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours B — Entraînement type devoir / bac}
+% ==============================================================================
+
+\exercice{Étude complète, tangentes parallèles et position relative}
+On considère la fonction $f$ définie sur $\R$ par $f(x) = x^3 - 3x^2 + 4$, et on note $\Cf$ sa courbe représentative dans un repère orthonormé.
+\begin{enumerate}
+  \item Calculer $f'(x)$, étudier son signe sur $\R$, puis dresser le tableau de variations de $f$. Préciser les éventuels extrema locaux de $f$.
+  \item Déterminer l'équation réduite de la tangente $T_1$ à $\Cf$ au point $A$ d'abscisse $1$.
+  \item Étudier la position relative de $\Cf$ et de la tangente $T_1$ sur $\R$. Que remarque-t-on au point $A$ ?
+  \item Existe-t-il des points de $\Cf$ en lesquels la tangente est parallèle à la droite $\mathcal{D}$ d'équation $y = 9x - 2$ ? Si oui, déterminer les coordonnées de ces points et l'équation réduite de chacune de ces tangentes.
+\end{enumerate}
+
+\exercice{Étude d'une fonction rationnelle}
+On considère la fonction $f$ définie sur $\R$ par $f(x) = \dfrac{4x}{x^2 + 1}$.
+\begin{enumerate}
+  \item Justifier que $f$ est définie et dérivable sur $\R$, puis montrer que pour tout réel $x$ :
+  \[
+    f'(x) = \dfrac{4(1 - x^2)}{(x^2 + 1)^2}.
+  \]
+  \item Étudier le signe de $f'(x)$ sur $\R$, puis dresser le tableau de variations de $f$ sur $\interff{-4}{4}$.
+  \item En déduire que, pour tout réel $x$, on a $-2 \le f(x) \le 2$. Pour quelles valeurs de $x$ ces bornes sont-elles atteintes ?
+  \item Déterminer l'équation réduite de la tangente $T_0$ à $\Cf$ au point d'abscisse $0$, puis étudier la position relative de $\Cf$ et de $T_0$ sur $\R$.
+  \item Résoudre sur $\R$ l'inéquation $f(x) \ge \dfrac{8}{5}$.
+\end{enumerate}
+
+\exercice{Optimisation géométrique : minimiser la surface d'une boîte}
+Un artisan souhaite fabriquer une boîte parallélépipédique \textbf{sans couvercle}, à base carrée de côté $x$ (en décimètres, $x > 0$) et de hauteur $h$ (en décimètres), de volume fixé égal à $32\text{ dm}^3$ (soit $32$ litres). Il cherche à déterminer les dimensions $x$ et $h$ permettant d'utiliser la plus petite surface de carton possible.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+  % Face avant
+  \draw[thick] (0,0) -- (2.8,0) -- (2.8,1.5) -- (0,1.5) -- cycle;
+  % Perspective cavalière
+  \draw[thick] (2.8,0) -- (3.8,0.8) -- (3.8,2.3) -- (2.8,1.5);
+  \draw[thick] (0,1.5) -- (1.0,2.3) -- (3.8,2.3);
+  % Arêtes cachées
+  \draw[dashed, black!70] (0,0) -- (1.0,0.8) -- (3.8,0.8);
+  \draw[dashed, black!70] (1.0,0.8) -- (1.0,2.3);
+  % Cotations
+  \draw[<->, thin] (0,-0.32) -- (2.8,-0.32) node[midway, below, font=\small] {$x$};
+  \draw[<->, thin] (3.0,-0.15) -- (4.0,0.65) node[midway, below right, font=\small] {$x$};
+  \draw[<->, thin] (4.15,0.8) -- (4.15,2.3) node[midway, right, font=\small] {$h$};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+  \item Exprimer la hauteur $h$ en fonction de $x$.
+  \item Montrer que l'aire totale de carton nécessaire (fond carré et quatre faces latérales), exprimée en $\text{dm}^2$, est donnée pour tout $x \in \interoo{0}{+\infty}$ par :
+  \[
+    S(x) = x^2 + \dfrac{128}{x}.
+  \]
+  \item Justifier que $S$ est dérivable sur $\interoo{0}{+\infty}$ et montrer que $S'(x) = \dfrac{2(x^3 - 64)}{x^2}$.
+  \item Vérifier que, pour tout réel $x$, $x^3 - 64 = (x - 4)(x^2 + 4x + 16)$.
+  \item Étudier le signe de $x^2 + 4x + 16$ sur $\R$, en déduire le signe de $S'(x)$ sur $\interoo{0}{+\infty}$ et dresser le tableau de variations de $S$.
+  \item Conclure : quelles dimensions $x$ et $h$ minimisent la surface de carton, et quelle est cette aire minimale ?
+\end{enumerate}
+
+\exercice{Modélisation économique : coût de production et bénéfice}
+Une entreprise artisanale produit entre $1$ et $12$ tonnes d'un alliage par mois. Le coût total de production de $x$ tonnes, exprimé en milliers d'euros, est modélisé sur $\interff{1}{12}$ par :
+\[
+  C(x) = x^3 - 15x^2 + 88x + 20.
+\]
+Chaque tonne produite est vendue $40$ milliers d'euros (toute la production est vendue).
+\begin{enumerate}
+  \item Calculer $C'(x)$ sur $\interff{1}{12}$ et justifier que le coût total de production est strictement croissant sur $\interff{1}{12}$.
+  \item Exprimer la recette $R(x)$, puis montrer que le bénéfice $B(x) = R(x) - C(x)$ (en milliers d'euros) s'écrit :
+  \[
+    B(x) = -x^3 + 15x^2 - 48x - 20.
+  \]
+  \item Calculer $B'(x)$, étudier son signe sur $\interff{1}{12}$ et dresser le tableau de variations de $B$.
+  \item Quelle quantité d'alliage l'entreprise doit-elle produire pour réaliser un bénéfice maximal ? Quel est alors ce bénéfice maximal (en euros) ?
+  \item En économie, la dérivée $C'(x)$ modélise le \textit{coût marginal}. Vérifier que le bénéfice est maximal lorsque le coût marginal est égal au prix de vente unitaire ($40$ milliers d'euros).
+  \item Vérifier par le calcul que, pour $10$ tonnes produites, l'entreprise atteint exactement l'équilibre financier ($B(10) = 0$).
+\end{enumerate}
+
+\medskip
+
+% ==============================================================================
+\section*{Parcours C — Approfondissement et prise d'initiative}
+% ==============================================================================
+
+\exercice{Détermination d'une fonction polynôme et tangente issue d'un point}
+On cherche une fonction polynôme $f$ de degré $3$, définie sur $\R$ par $f(x) = ax^3 + bx^2 + cx + d$ (avec $a, b, c, d \in \R$ et $a \neq 0$), telle que sa courbe représentative $\Cf$ vérifie les quatre conditions suivantes :
+\begin{itemize}
+  \item $\Cf$ passe par les points $A(0\,;\,-1)$ et $B(2\,;\,3)$ ;
+  \item la tangente $T_0$ à $\Cf$ au point $A$ a pour coefficient directeur $12$ ;
+  \item $\Cf$ admet une tangente horizontale au point d'abscisse $1$.
+\end{itemize}
+\begin{enumerate}
+  \item Traduire chacune des quatre conditions en une équation portant sur $a$, $b$, $c$ et $d$, puis montrer que l'unique fonction solution est définie sur $\R$ par :
+  \[
+    f(x) = 2x^3 - 9x^2 + 12x - 1.
+  \]
+  \item Étudier les variations de $f$ sur $\R$. La fonction $f$ admet-elle bien un extremum local en $1$ ? Préciser tous les extrema locaux de $f$.
+  \item \textbf{Prise d'initiative.} Existe-t-il une tangente à $\Cf$, distincte de $T_0$, qui passe également par le point $A(0\,;\,-1)$ ? Si oui, déterminer l'abscisse du point de tangence et l'équation réduite de cette tangente.
+\end{enumerate}
+
+\exercice{Famille de fonctions à paramètre et lieu des extrema}
+Pour tout nombre réel $m$, on considère la fonction $f_m$ définie sur $\R$ par :
+\[
+  f_m(x) = x^3 - 3mx + 2,
+\]
+et on note $\mathcal{C}_m$ sa courbe représentative dans un repère orthonormé.
+\begin{enumerate}
+  \item Montrer que toutes les courbes $\mathcal{C}_m$ passent par un même point fixe $I$ dont on précisera les coordonnées.
+  \item Calculer $f_m'(x)$ pour tout réel $x$. En distinguant les cas $m \le 0$ et $m > 0$, dresser le tableau de variations de $f_m$ sur $\R$.
+  \item Pour quelles valeurs de $m$ la fonction $f_m$ admet-elle des extrema locaux ?
+  \item On suppose désormais $m > 0$. On note $M_m$ le point de $\mathcal{C}_m$ correspondant au maximum local de $f_m$ et $N_m$ le point correspondant au minimum local.
+  \begin{enumerate}
+    \item Déterminer, en fonction de $m$, les coordonnées exactes de $M_m$ et $N_m$.
+    \item Vérifier que le milieu du segment $[M_m N_m]$ est toujours le point $I$.
+    \item Montrer que, quel que soit $m > 0$, les points $M_m$ et $N_m$ appartiennent tous deux à la courbe fixe $\Gamma$ d'équation $y = -2x^3 + 2$.
+    \item Pour quelle valeur de $m > 0$ le minimum local de $f_m$ est-il égal à $0$ ?
+  \end{enumerate}
+  \item \textbf{Pour aller plus loin.} Montrer que, quel que soit le réel $m$, la tangente à $\mathcal{C}_m$ au point d'abscisse $1$ passe par l'origine $O(0\,;\,0)$ du repère.
+\end{enumerate}
+
+\end{document}

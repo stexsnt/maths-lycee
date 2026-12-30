@@ -1,0 +1,548 @@
+% !TEX program = lualatex
+\documentclass[11pt,a4paper]{article}
+
+\input{../../preambule.tex}
+\usetikzlibrary{babel}
+
+% Numérotation conforme au plan du chapitre (I, II, III, IV et 1, 2, 3)
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+
+% En-têtes
+\fancyhead[L]{Première Spécialité Mathématiques}
+\fancyhead[R]{Chapitre 04 — Dérivation locale et globale}
+
+\begin{document}
+
+% ==============================================================================
+% En-tête du chapitre
+% ==============================================================================
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[6pt]
+  {\LARGE\bfseries Chapitre 04 — Dérivation locale et globale}\\[4pt]
+  {\large Première Spécialité Mathématiques}\\[4pt]
+  \rule{\linewidth}{0.6pt}
+\end{center}
+
+\vspace{2pt}
+\noindent\textbf{Prérequis :} fonctions affines (coefficient directeur, équation réduite de droite), fonctions du second degré (signe d'un trinôme, discriminant $\Delta$), taux de variation, fonctions de référence (carré, inverse, racine carrée, valeur absolue).\\[3pt]
+\noindent\textbf{Objectifs :} comprendre la notion de nombre dérivé et de tangente, savoir dériver les fonctions usuelles ainsi que leurs combinaisons (somme, produit, quotient, composée affine), et utiliser le signe de la dérivée pour étudier les variations et les extrema locaux d'une fonction.
+
+\vspace{6pt}
+
+% ==============================================================================
+% Activité d'introduction (10–15 min)
+% ==============================================================================
+\begin{boitecours}{Activité d'introduction (10 à 15 min) — De la vitesse moyenne à la vitesse instantanée}
+On lâche une bille sans vitesse initiale depuis le haut d'une tour. La distance parcourue par la bille (en mètres) en fonction du temps $t$ (en secondes), pour $t \in \interff{0}{4}$, est modélisée par la fonction :
+\[
+  d(t) = 5t^2.
+\]
+On note $\mathcal{C}_d$ la courbe représentative de $d$ dans un repère orthogonal, $A$ le point de $\mathcal{C}_d$ d'abscisse $2$ et, pour $h \neq 0$ tel que $2+h \in \interff{0}{4}$, $M_h$ le point de $\mathcal{C}_d$ d'abscisse $2+h$.
+
+\begin{enumerate}
+  \item Calculer la vitesse moyenne de la bille :
+  \begin{enumerate}[label=\alph*)]
+    \item entre $t = 2\text{ s}$ et $t = 3\text{ s}$ ;
+    \item entre $t = 2\text{ s}$ et $t = 2{,}5\text{ s}$ ;
+    \item entre $t = 2\text{ s}$ et $t = 2{,}1\text{ s}$.
+  \end{enumerate}
+  \item Pour tout réel $h \neq 0$ tel que $2+h \in \interff{0}{4}$, exprimer le taux de variation
+  \[
+    \tau(h) = \frac{d(2+h) - d(2)}{h},
+  \]
+  puis montrer que $\tau(h) = 20 + 5h$.
+  \item Vers quelle valeur semble se rapprocher $\tau(h)$ lorsque $h$ devient de plus en plus proche de $0$ ? Quelle interprétation physique peut-on donner de cette valeur à l'instant $t = 2\text{ s}$ ?
+  \item Sur le graphique ci-dessous, que représente géométriquement $\tau(h)$ pour la droite $(AM_h)$ ? Quelle droite obtient-on à la limite lorsque le point $M_h$ se rapproche du point $A$ ?
+  \item En déduire l'équation réduite de la tangente $T_2$ à $\mathcal{C}_d$ au point $A(2\,;\,20)$.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[xscale=2.1, yscale=0.072]
+  % Grille légère
+  \draw[black!15, very thin] (0,0) grid[xstep=0.5, ystep=10] (3.5,55);
+  % Axes
+  \draw[->, thick] (-0.15,0) -- (3.65,0) node[right] {$t$ (s)};
+  \draw[->, thick] (0,-2.5) -- (0,57) node[above] {$d(t)$ (m)};
+  % Graduations
+  \foreach \x in {1,2,3} {
+    \draw (\x, 1.4) -- (\x, -1.4) node[below] {$\x$};
+  }
+  \foreach \y in {10,20,30,40,50} {
+    \draw (0.04, \y) -- (-0.04, \y) node[left] {$\y$};
+  }
+  \node[below left] at (0,0) {$0$};
+
+  % Courbe d(t) = 5 t^2
+  \draw[courbe, domain=0:3.25, samples=80] plot (\x, {5*\x*\x});
+  \node[right] at (3.25,52.8) {$\mathcal{C}_d$};
+
+  % Sécante (A M_1) : y = 25 t - 30
+  \draw[asymptote, domain=1.25:3.25] plot (\x, {25*\x - 30});
+  \node[above left, font=\small] at (2.45,32) {Sécante $(AM_1)$};
+
+  % Tangente T_2 : y = 20 t - 20
+  \draw[tangente, domain=1.05:3.35] plot (\x, {20*\x - 20});
+  \node[below right, font=\small] at (2.75,34) {Tangente $T_2$};
+
+  % Repères discrets des points A et M_1
+  \draw[dotted, black!60] (2,0) -- (2,20) -- (0,20);
+  \draw[dotted, black!60] (3,0) -- (3,45) -- (0,45);
+
+  % Points A et M_1
+  \fill (2,20) circle (2.2pt) node[above left, font=\small] {$A(2\,;\,20)$};
+  \fill (3,45) circle (2.2pt) node[above left, xshift=-2pt, font=\small] {$M_1(3\,;\,45)$};
+\end{tikzpicture}
+\end{center}
+
+\smallskip
+\noindent\textbf{Bilan de l'activité :} les vitesses moyennes valent respectivement $25\text{ m}\cdot\text{s}^{-1}$, $22{,}5\text{ m}\cdot\text{s}^{-1}$ et $20{,}5\text{ m}\cdot\text{s}^{-1}$. Le taux de variation vaut $\tau(h) = \frac{5(2+h)^2 - 20}{h} = \frac{20h + 5h^2}{h} = 20 + 5h$. Lorsque $h$ tend vers $0$, $\tau(h)$ tend vers $20$ : la vitesse instantanée à $t = 2\text{ s}$ est $20\text{ m}\cdot\text{s}^{-1}$. Graphiquement, les sécantes $(AM_h)$ de coefficient directeur $\tau(h)$ tendent vers la tangente $T_2$ de coefficient directeur $20$, d'équation réduite $y = 20(t - 2) + 20 = 20t - 20$.
+\end{boitecours}
+
+% ==============================================================================
+% I. Dérivation locale
+% ==============================================================================
+\section{Dérivation locale}
+
+\subsection{Taux de variation et nombre dérivé}
+
+\begin{boitecours}{Définition — Taux de variation}
+Soit $f$ une fonction définie sur un intervalle $I$, $a$ un réel de $I$ et $h$ un réel non nul tel que $a+h \in I$.
+On appelle \textbf{taux de variation} de $f$ entre $a$ et $a+h$ le quotient :
+\[
+  \tau(h) = \frac{f(a+h) - f(a)}{h}
+  \qquad\text{(également noté } \tau_a(h) \text{ lorsqu'on souhaite préciser } a\text{)}.
+\]
+\end{boitecours}
+
+\begin{boitecours}{Définition — Dérivabilité en un point et nombre dérivé}
+Soit $f$ une fonction définie sur un intervalle $I$ et $a \in I$.
+On dit que $f$ est \textbf{dérivable en $a$} si le taux de variation $\tau(h) = \dfrac{f(a+h) - f(a)}{h}$ tend vers un nombre réel fini $L$ lorsque $h$ tend vers $0$.
+
+Dans ce cas, ce réel $L$ est appelé \textbf{nombre dérivé de $f$ en $a$} et noté $f'(a)$ :
+\[
+  f'(a) = \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}.
+\]
+\end{boitecours}
+
+\noindent\textbf{Exemple rédigé.} Soit $f$ définie sur $\R$ par $f(x) = x^2 - 3x + 1$. Calculons $f'(2)$.
+\begin{itemize}
+  \item On calcule d'abord $f(2) = 2^2 - 3 \times 2 + 1 = 4 - 6 + 1 = -1$.
+  \item Pour tout réel $h \neq 0$, on exprime $f(2+h)$ :
+  \[
+    f(2+h) = (2+h)^2 - 3(2+h) + 1 = (4 + 4h + h^2) - (6 + 3h) + 1 = h^2 + h - 1.
+  \]
+  \item On forme le taux de variation et on simplifie par $h$ ($h \neq 0$) :
+  \[
+    \tau(h) = \frac{f(2+h) - f(2)}{h} = \frac{(h^2 + h - 1) - (-1)}{h} = \frac{h^2 + h}{h} = h + 1.
+  \]
+  \item Lorsque $h$ tend vers $0$, $\tau(h) = h + 1$ tend vers $1$. Donc $f$ est dérivable en $2$ et $f'(2) = 1$.
+\end{itemize}
+
+\subsection{Interprétation géométrique et tangente}
+
+Soit $\Cf$ la courbe représentative de $f$ dans un repère, $A(a\,;\,f(a))$ et $M_h(a+h\,;\,f(a+h))$ deux points de $\Cf$ (avec $h \neq 0$).
+Le taux de variation $\tau(h) = \dfrac{f(a+h) - f(a)}{h}$ est le \textbf{coefficient directeur de la sécante $(AM_h)$}.
+Lorsque $f$ est dérivable en $a$ et que $h$ tend vers $0$, le point $M_h$ se rapproche de $A$ le long de $\Cf$, et la droite $(AM_h)$ se rapproche d'une position limite appelée \textbf{tangente à $\Cf$ au point $A$}, notée $T_a$, dont le coefficient directeur est $f'(a)$.
+
+\begin{boitecours}{Propriété — Équation réduite de la tangente}
+Si $f$ est dérivable en $a$, la tangente $T_a$ à la courbe représentative $\Cf$ au point $A(a\,;\,f(a))$ est la droite passant par $A$ de coefficient directeur $f'(a)$. Son équation réduite est :
+\[
+  T_a : \quad y = f'(a)(x - a) + f(a).
+\]
+\end{boitecours}
+
+\noindent\textbf{Démonstration (exigible).}
+La tangente $T_a$ n'est pas parallèle à l'axe des ordonnées et a pour coefficient directeur $f'(a)$ ; son équation réduite est donc de la forme $y = f'(a)\,x + p$, où $p$ est un réel à déterminer.
+Comme le point $A(a\,;\,f(a))$ appartient à $T_a$, ses coordonnées vérifient cette équation :
+\[
+  f(a) = f'(a)\,a + p, \qquad\text{d'où}\qquad p = f(a) - f'(a)\,a.
+\]
+En remplaçant $p$ dans l'équation réduite, on obtient :
+\[
+  y = f'(a)\,x + f(a) - f'(a)\,a = f'(a)(x - a) + f(a).
+\]
+
+\smallskip
+\noindent\textbf{Remarques.}
+\begin{itemize}
+  \item Si $f'(a) = 0$, la tangente $T_a$ est \textbf{horizontale} (parallèle à l'axe des abscisses) et a pour équation $y = f(a)$.
+  \item \textit{Lecture graphique :} lorsque la courbe $\Cf$ et la tangente $T_a$ sont tracées, $f(a)$ est l'ordonnée du point de contact $A$, et $f'(a)$ se lit comme le coefficient directeur de $T_a$ ($\dfrac{\Delta y}{\Delta x}$ entre deux points à coordonnées lues sur $T_a$).
+\end{itemize}
+
+\noindent\textbf{Exemple rédigé.} En reprenant $f(x) = x^2 - 3x + 1$ au point d'abscisse $a = 2$, on a $f(2) = -1$ et $f'(2) = 1$. La tangente $T_2$ a donc pour équation :
+\[
+  T_2 : \quad y = 1(x - 2) + (-1) = x - 3.
+\]
+
+\subsection{Exemples de fonctions non dérivables en \texorpdfstring{$0$}{0}}
+
+Une fonction peut être définie en un réel $a$ sans être dérivable en $a$. Voici deux exemples fondamentaux.
+
+\begin{boitecours}{Propriété — Non-dérivabilité en $0$ des fonctions racine carrée et valeur absolue}
+\begin{enumerate}
+  \item La fonction racine carrée $x \mapsto \sqrt{x}$, définie sur $\interfo{0}{+\infty}$, \textbf{n'est pas dérivable en $0$}.
+  \item La fonction valeur absolue $x \mapsto |x|$, définie sur $\R$, \textbf{n'est pas dérivable en $0$}.
+\end{enumerate}
+\end{boitecours}
+
+\noindent\textbf{Démonstration (exigible pour $x \mapsto \sqrt{x}$).}
+\begin{enumerate}
+  \item Soit $f(x) = \sqrt{x}$ sur $\interfo{0}{+\infty}$. Pour tout réel $h > 0$, le taux de variation de $f$ entre $0$ et $h$ vaut :
+  \[
+    \tau(h) = \frac{\sqrt{0 + h} - \sqrt{0}}{h} = \frac{\sqrt{h}}{h} = \frac{\sqrt{h}}{\sqrt{h} \times \sqrt{h}} = \frac{1}{\sqrt{h}}.
+  \]
+  Lorsque $h$ tend vers $0$ par valeurs strictement positives, $\sqrt{h}$ tend vers $0$ en restant strictement positif, donc $\dfrac{1}{\sqrt{h}}$ devient arbitrairement grand (il tend vers $+\infty$). Ainsi $\tau(h)$ ne tend pas vers un nombre réel fini : la fonction racine carrée n'est pas dérivable en $0$. Géométriquement, sa courbe admet à l'origine une \textbf{demi-tangente verticale} portée par l'axe des ordonnées.
+  \item Soit $g(x) = |x|$ sur $\R$. Pour tout $h \neq 0$, le taux de variation entre $0$ et $h$ est $\tau(h) = \dfrac{|0+h| - |0|}{h} = \dfrac{|h|}{h}$ :
+  \begin{itemize}
+    \item si $h > 0$, alors $|h| = h$, donc $\tau(h) = \dfrac{h}{h} = 1$ ;
+    \item si $h < 0$, alors $|h| = -h$, donc $\tau(h) = \dfrac{-h}{h} = -1$.
+  \end{itemize}
+  Les limites à droite ($1$) et à gauche ($-1$) étant différentes, $\tau(h)$ n'admet pas de limite lorsque $h$ tend vers $0$. Donc la fonction valeur absolue n'est pas dérivable en $0$. Géométriquement, sa courbe présente un \textbf{point anguleux} à l'origine.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  % Graphique 1 : sqrt(x)
+  \begin{scope}
+    \draw[->, thick] (-0.5,0) -- (4.4,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.4) -- (0,2.7) node[above] {$y$};
+    \foreach \x in {1,2,3,4} { \draw (\x,0.08) -- (\x,-0.08) node[below] {$\x$}; }
+    \foreach \y in {1,2} { \draw (0.08,\y) -- (-0.08,\y) node[left] {$\y$}; }
+    \node[below left] at (0,0) {$0$};
+    \draw[courbe, domain=0:4, samples=100] plot (\x, {sqrt(\x)});
+    \node[above right] at (3.2,1.85) {$y = \sqrt{x}$};
+    % Demi-tangente verticale en O
+    \draw[->, very thick, densely dotted] (0,0) -- (0,1.9);
+    \fill (0,0) circle (2pt);
+    \node[right, align=left, font=\small] at (0.15,2.2) {Demi-tangente\\verticale en $O$};
+  \end{scope}
+
+  % Graphique 2 : |x|
+  \begin{scope}[xshift=8.2cm]
+    \draw[->, thick] (-2.6,0) -- (2.6,0) node[right] {$x$};
+    \draw[->, thick] (0,-0.4) -- (0,2.7) node[above] {$y$};
+    \foreach \x in {-2,-1,1,2} { \draw (\x,0.08) -- (\x,-0.08) node[below] {$\x$}; }
+    \foreach \y in {1,2} { \draw (0.08,\y) -- (-0.08,\y) node[left] {$\y$}; }
+    \node[below left] at (0,0) {$0$};
+    \draw[courbe] (-2.3,2.3) -- (0,0) -- (2.3,2.3);
+    \node[above] at (2.15,2.35) {$y = |x|$};
+    \node[left, font=\small] at (-1.55,1.25) {pente $-1$};
+    \node[right, font=\small] at (1.35,1.05) {pente $+1$};
+    \fill (0,0) circle (2pt);
+    \node[below, font=\small] at (0,-0.55) {Point anguleux en $O$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+% ==============================================================================
+% II. Fonction dérivée et dérivées usuelles
+% ==============================================================================
+\section{Fonction dérivée et dérivées usuelles}
+
+\subsection{Fonction dérivée sur un intervalle}
+
+\begin{boitecours}{Définition — Fonction dérivable sur un intervalle et fonction dérivée}
+Soit $f$ une fonction définie sur un intervalle $I$.
+On dit que $f$ est \textbf{dérivable sur $I$} si $f$ est dérivable en tout réel $a$ de $I$.
+On appelle alors \textbf{fonction dérivée} de $f$ sur $I$, notée $f'$, la fonction qui à tout réel $x \in I$ associe le nombre dérivé $f'(x)$ :
+\[
+  f' : x \longmapsto f'(x).
+\]
+\end{boitecours}
+
+\noindent\textbf{Remarque.} L'ensemble de dérivabilité $\mathcal{D}_{f'}$ est toujours inclus dans l'ensemble de définition $\mathcal{D}_f$, mais peut lui être strictement inférieur. Par exemple, pour $f(x) = \sqrt{x}$, on a $\mathcal{D}_f = \interfo{0}{+\infty}$ alors que $\mathcal{D}_{f'} = \interoo{0}{+\infty}$.
+
+\subsection{Dérivées des fonctions usuelles}
+
+\begin{boitecours}{Propriété — Tableau des dérivées des fonctions usuelles}
+\begin{center}
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{lll}
+  \toprule
+  \textbf{Fonction $f(x)$} & \textbf{Fonction dérivée $f'(x)$} & \textbf{Intervalle(s) de dérivabilité} \\
+  \midrule
+  $k$ \ (constante réelle) & $0$ & $\R$ \\
+  $x$ & $1$ & $\R$ \\
+  $ax + b$ \ ($a, b \in \R$) & $a$ & $\R$ \\
+  $x^2$ & $2x$ & $\R$ \\
+  $x^3$ & $3x^2$ & $\R$ \\
+  $x^n$ \ ($n \in \N^*$) & $n x^{n-1}$ & $\R$ \\
+  $\dfrac{1}{x}$ & $-\dfrac{1}{x^2}$ & $\interoo{-\infty}{0}$ et $\interoo{0}{+\infty}$ \\
+  $\sqrt{x}$ & $\dfrac{1}{2\sqrt{x}}$ & $\interoo{0}{+\infty}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{boitecours}
+
+\noindent\textbf{Démonstrations (exigibles pour $x \mapsto x^2$ et $x \mapsto \frac{1}{x}$).}
+\begin{itemize}
+  \item \textbf{Fonction carré $f(x) = x^2$ sur $\R$ :} soit $a \in \R$ et $h \neq 0$. Le taux de variation vaut :
+  \[
+    \tau(h) = \frac{(a+h)^2 - a^2}{h} = \frac{a^2 + 2ah + h^2 - a^2}{h} = \frac{2ah + h^2}{h} = 2a + h.
+  \]
+  Lorsque $h$ tend vers $0$, $\tau(h)$ tend vers $2a$. Donc $f$ est dérivable sur $\R$ et $f'(x) = 2x$ pour tout $x \in \R$.
+  \item \textbf{Fonction inverse $f(x) = \dfrac{1}{x}$ sur $\interoo{-\infty}{0}$ et sur $\interoo{0}{+\infty}$ :} soit $a \neq 0$ et $h \neq 0$ tel que $a+h$ soit de même signe que $a$ (ainsi $a+h \neq 0$).
+  \[
+    \tau(h) = \frac{\dfrac{1}{a+h} - \dfrac{1}{a}}{h}
+            = \frac{\dfrac{a - (a+h)}{a(a+h)}}{h}
+            = \frac{-h}{h\,a(a+h)}
+            = -\frac{1}{a(a+h)}.
+  \]
+  Lorsque $h$ tend vers $0$, $a(a+h)$ tend vers $a^2 \neq 0$, donc $\tau(h)$ tend vers $-\dfrac{1}{a^2}$. La fonction inverse est donc dérivable sur $\interoo{-\infty}{0}$ et sur $\interoo{0}{+\infty}$, avec $f'(x) = -\dfrac{1}{x^2}$.
+  \item \textbf{Autres formules :} la formule $(x^n)' = nx^{n-1}$ pour tout $n \in \N^*$ et la dérivée de $x \mapsto \sqrt{x}$ sur $\interoo{0}{+\infty}$ sont admises (pour $\sqrt{x}$ en $a > 0$, la multiplication par la quantité conjuguée $\sqrt{a+h}+\sqrt{a}$ donne $\tau(h) = \dfrac{1}{\sqrt{a+h}+\sqrt{a}} \to \dfrac{1}{2\sqrt{a}}$).
+\end{itemize}
+
+\noindent\textbf{Exemples rédigés.}
+\begin{enumerate}
+  \item La fonction $f : x \mapsto x^5$ est dérivable sur $\R$ et, pour tout $x \in \R$, $f'(x) = 5x^4$.
+  \item Pour $g(x) = \sqrt{x}$ au point d'abscisse $a = 4 \in \interoo{0}{+\infty}$, on a $g(4) = 2$ et $g'(4) = \dfrac{1}{2\sqrt{4}} = \dfrac{1}{4}$. La tangente $T_4$ à $\Cg$ a pour équation :
+  \[
+    T_4 : \quad y = \frac{1}{4}(x - 4) + 2 = \frac{1}{4}x + 1.
+  \]
+\end{enumerate}
+
+% ==============================================================================
+% III. Opérations sur les fonctions dérivables
+% ==============================================================================
+\section{Opérations sur les fonctions dérivables}
+
+\subsection{Somme et produit par un réel}
+
+\begin{boitecours}{Propriété — Dérivée d'une somme et d'un produit par un réel}
+Soient $u$ et $v$ deux fonctions dérivables sur un intervalle $I$, et $k$ un nombre réel.
+\begin{itemize}
+  \item La somme $u + v$ est dérivable sur $I$ et $(u + v)' = u' + v'$.
+  \item Le produit $ku$ est dérivable sur $I$ et $(ku)' = k\,u'$.
+\end{itemize}
+\smallskip
+\textbf{Corollaire :} toute fonction polynôme est dérivable sur $\R$. En particulier, si $f(x) = ax^2 + bx + c$, alors $f'(x) = 2ax + b$.
+\end{boitecours}
+
+\noindent\textbf{Exemple rédigé.} La fonction polynôme $f(x) = 2x^3 - 5x^2 + 4x - 7$ est dérivable sur $\R$ et, pour tout réel $x$ :
+\[
+  f'(x) = 2(3x^2) - 5(2x) + 4(1) - 0 = 6x^2 - 10x + 4.
+\]
+
+\subsection{Produit, inverse et quotient}
+
+\begin{boitecours}{Propriété — Dérivée d'un produit, d'un inverse et d'un quotient}
+Soient $u$ et $v$ deux fonctions dérivables sur un intervalle $I$.
+\begin{itemize}
+  \item Le produit $uv$ est dérivable sur $I$ et :
+  \[
+    (uv)' = u'v + uv'.
+  \]
+  \item Si $v$ ne s'annule pas sur $I$, alors l'inverse $\dfrac{1}{v}$ est dérivable sur $I$ et :
+  \[
+    \left(\frac{1}{v}\right)' = -\frac{v'}{v^2}.
+  \]
+  \item Si $v$ ne s'annule pas sur $I$, alors le quotient $\dfrac{u}{v}$ est dérivable sur $I$ et :
+  \[
+    \left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^2}.
+  \]
+\end{itemize}
+\end{boitecours}
+
+\noindent\textbf{Démonstrations (produit exigible ; inverse et quotient).}
+On admet que si une fonction $v$ est dérivable en $a$, alors $\lim_{h \to 0} v(a+h) = v(a)$.
+\begin{enumerate}
+  \item \textbf{Dérivée du produit $uv$ :} soit $a \in I$ et $h \neq 0$ tel que $a+h \in I$. En retranchant puis ajoutant $u(a)v(a+h)$ au numérateur du taux de variation, on obtient :
+  \begin{align*}
+    \frac{u(a+h)v(a+h) - u(a)v(a)}{h}
+    &= \frac{u(a+h)v(a+h) - u(a)v(a+h) + u(a)v(a+h) - u(a)v(a)}{h} \\
+    &= \frac{u(a+h) - u(a)}{h}\,v(a+h) + u(a)\,\frac{v(a+h) - v(a)}{h}.
+  \end{align*}
+  Lorsque $h$ tend vers $0$, $\dfrac{u(a+h) - u(a)}{h}$ tend vers $u'(a)$, $v(a+h)$ tend vers $v(a)$ et $\dfrac{v(a+h) - v(a)}{h}$ tend vers $v'(a)$.
+  Le taux de variation tend donc vers $u'(a)v(a) + u(a)v'(a)$, ce qui démontre $(uv)' = u'v + uv'$.
+
+  \item \textbf{Dérivée de l'inverse $\dfrac{1}{v}$ :} soit $a \in I$ et $h \neq 0$ tel que $a+h \in I$. Comme $v$ ne s'annule pas sur $I$, on a $v(a) \neq 0$ et $v(a+h) \neq 0$, et :
+  \[
+    \frac{\dfrac{1}{v(a+h)} - \dfrac{1}{v(a)}}{h}
+    = \frac{v(a) - v(a+h)}{h\,v(a+h)v(a)}
+    = -\frac{v(a+h) - v(a)}{h} \cdot \frac{1}{v(a+h)v(a)}.
+  \]
+  Lorsque $h$ tend vers $0$, cette expression tend vers $-v'(a) \cdot \dfrac{1}{(v(a))^2} = -\dfrac{v'(a)}{(v(a))^2}$.
+
+  \item \textbf{Dérivée du quotient $\dfrac{u}{v}$ :} on écrit $\dfrac{u}{v} = u \times \dfrac{1}{v}$ et on applique les deux résultats précédents :
+  \[
+    \left(\frac{u}{v}\right)'
+    = u' \cdot \frac{1}{v} + u \cdot \left(-\frac{v'}{v^2}\right)
+    = \frac{u'v}{v^2} - \frac{uv'}{v^2}
+    = \frac{u'v - uv'}{v^2}.
+  \]
+\end{enumerate}
+
+\noindent\textbf{Exemples rédigés.}
+\begin{enumerate}
+  \item \textit{Produit :} soit $f(x) = (2x + 1)\sqrt{x}$, définie sur $\interfo{0}{+\infty}$ et dérivable sur $\interoo{0}{+\infty}$.
+  On pose $u(x) = 2x + 1$ ($u'(x) = 2$) et $v(x) = \sqrt{x}$ ($v'(x) = \dfrac{1}{2\sqrt{x}}$). Pour tout $x \in \interoo{0}{+\infty}$ :
+  \[
+    f'(x) = 2\sqrt{x} + (2x + 1)\frac{1}{2\sqrt{x}}
+          = \frac{4x + (2x + 1)}{2\sqrt{x}}
+          = \frac{6x + 1}{2\sqrt{x}}.
+  \]
+  \item \textit{Quotient :} soit $g(x) = \dfrac{3x - 1}{x + 2}$, définie et dérivable sur $\interoo{-\infty}{-2}$ et sur $\interoo{-2}{+\infty}$.
+  On pose $u(x) = 3x - 1$ ($u'(x) = 3$) et $v(x) = x + 2$ ($v'(x) = 1$). Pour tout $x \neq -2$ :
+  \[
+    g'(x) = \frac{3(x + 2) - (3x - 1) \times 1}{(x + 2)^2}
+          = \frac{3x + 6 - 3x + 1}{(x + 2)^2}
+          = \frac{7}{(x + 2)^2}.
+  \]
+\end{enumerate}
+
+\newpage
+\subsection{Composée avec une fonction affine}
+
+\begin{boitecours}{Propriété — Dérivée de $x \mapsto g(ax + b)$ (admise)}
+Soit $g$ une fonction dérivable sur un intervalle $J$, et $a, b$ deux nombres réels.
+Soit $I$ un intervalle tel que, pour tout $x \in I$, on ait $ax + b \in J$.
+Alors la fonction $f : x \mapsto g(ax + b)$ est dérivable sur $I$ et, pour tout $x \in I$ :
+\[
+  f'(x) = a\,g'(ax + b).
+\]
+\end{boitecours}
+
+\noindent\textbf{Exemples rédigés.}
+\begin{enumerate}
+  \item Soit $f(x) = (3x - 4)^5$ sur $\R$. On reconnaît $g(X) = X^5$ (dérivable sur $\R$, de dérivée $g'(X) = 5X^4$) avec $a = 3$ et $b = -4$. Donc $f$ est dérivable sur $\R$ et :
+  \[
+    f'(x) = 3 \times 5(3x - 4)^4 = 15(3x - 4)^4.
+  \]
+  \item Soit $h(x) = \sqrt{2x - 6}$. Comme $2x - 6 \ge 0 \iff x \ge 3$ et $2x - 6 > 0 \iff x > 3$, la fonction $h$ est définie sur $\interfo{3}{+\infty}$ et dérivable sur $\interoo{3}{+\infty}$. Avec $g(X) = \sqrt{X}$ ($g'(X) = \dfrac{1}{2\sqrt{X}}$) et $a = 2$, $b = -6$ :
+  \[
+    h'(x) = 2 \times \frac{1}{2\sqrt{2x - 6}} = \frac{1}{\sqrt{2x - 6}}.
+  \]
+\end{enumerate}
+
+% ==============================================================================
+% IV. Applications à l'étude des fonctions
+% ==============================================================================
+\section{Applications à l'étude des fonctions}
+
+\subsection{Signe de la dérivée et sens de variation}
+
+\begin{boitecours}{Théorème — Lien entre signe de la dérivée et variations (admis)}
+Soit $f$ une fonction dérivable sur un \textbf{intervalle} $I$.
+\begin{itemize}
+  \item $f$ est croissante sur $I$ si et seulement si, pour tout $x \in I$, $f'(x) \ge 0$.
+  \item $f$ est décroissante sur $I$ si et seulement si, pour tout $x \in I$, $f'(x) \le 0$.
+  \item $f$ est constante sur $I$ si et seulement si, pour tout $x \in I$, $f'(x) = 0$.
+\end{itemize}
+\smallskip
+\textbf{Complément (monotonie stricte) :} si $f'(x) > 0$ (respectivement $f'(x) < 0$) sur $I$, sauf éventuellement en un nombre fini de réels où $f'$ s'annule, alors $f$ est \textbf{strictement croissante} (respectivement \textbf{strictement décroissante}) sur $I$.
+\end{boitecours}
+
+\noindent\textbf{Attention à l'hypothèse d'intervalle.}
+Ce théorème ne s'applique que sur un \textbf{intervalle}, jamais sur une réunion d'intervalles disjoints.
+Par exemple, pour $f(x) = \dfrac{1}{x}$, on a $f'(x) = -\dfrac{1}{x^2} < 0$ pour tout $x \in \R^*$. On en déduit que $f$ est strictement décroissante sur $\interoo{-\infty}{0}$ \textbf{et} strictement décroissante sur $\interoo{0}{+\infty}$, mais $f$ n'est \textbf{pas} décroissante sur $\R^*$ (en effet, $-1 < 1$ alors que $f(-1) = -1 < 1 = f(1)$).
+
+\subsection{Extremum local d'une fonction dérivable}
+
+\begin{boitecours}{Définition — Extremum local}
+Soit $f$ une fonction définie sur un intervalle $I$ et $x_0 \in I$.
+\begin{itemize}
+  \item On dit que $f$ admet un \textbf{maximum local} en $x_0$ s'il existe un intervalle ouvert $J$ contenant $x_0$ tel que, pour tout $x \in I \cap J$, $f(x) \le f(x_0)$.
+  \item On dit que $f$ admet un \textbf{minimum local} en $x_0$ s'il existe un intervalle ouvert $J$ contenant $x_0$ tel que, pour tout $x \in I \cap J$, $f(x) \ge f(x_0)$.
+\end{itemize}
+Un \textbf{extremum local} est un maximum local ou un minimum local.
+\end{boitecours}
+
+\begin{boitecours}{Théorème — Caractérisation d'un extremum local (admis)}
+Soit $f$ une fonction dérivable sur un intervalle ouvert $I$ et $x_0 \in I$.
+\begin{itemize}
+  \item \textbf{Condition nécessaire :} si $f$ admet un extremum local en $x_0$, alors $f'(x_0) = 0$ (la tangente en $x_0$ est horizontale).
+  \item \textbf{Condition suffisante :} si $f'$ s'annule en $x_0$ \textbf{en changeant de signe}, alors $f$ admet un extremum local en $x_0$ :
+  \begin{itemize}
+    \item si $f'$ passe de $+$ à $-$, il s'agit d'un \textbf{maximum local} ;
+    \item si $f'$ passe de $-$ à $+$, il s'agit d'un \textbf{minimum local}.
+  \end{itemize}
+\end{itemize}
+\end{boitecours}
+
+\noindent\textbf{Mise en garde (réciproque fausse).}
+La condition $f'(x_0) = 0$ seule ne suffit pas à garantir un extremum local. Par exemple, pour $f(x) = x^3$ sur $\R$, on a $f'(x) = 3x^2$, donc $f'(0) = 0$. Cependant $f'(x) \ge 0$ pour tout $x \in \R$ : $f'$ ne change pas de signe en $0$ et $f$ est strictement croissante sur $\R$, donc $f$ n'admet aucun extremum en $0$.
+
+\medskip
+\noindent\textbf{Exemple complet d'étude de fonction.}
+Étudions les variations et les extrema de $f(x) = x^3 - 3x^2 - 9x + 5$ sur l'intervalle $\interff{-2}{5}$.
+\begin{enumerate}
+  \item \textit{Dérivabilité et calcul de $f'$ :} $f$ est une fonction polynôme, donc dérivable sur $\interff{-2}{5}$, et :
+  \[
+    f'(x) = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3).
+  \]
+  \item \textit{Signe de $f'(x)$ :} le trinôme $x^2 - 2x - 3$ a pour discriminant $\Delta = (-2)^2 - 4 \times 1 \times (-3) = 16 > 0$. Ses racines sont $x_1 = \dfrac{2 - 4}{2} = -1$ et $x_2 = \dfrac{2 + 4}{2} = 3$. Ainsi $f'(x) = 3(x + 1)(x - 3)$. Comme le coefficient dominant vaut $3 > 0$, $f'(x)$ est positif à l'extérieur des racines et négatif entre $-1$ et $3$.
+  \item \textit{Valeurs remarquables :}
+  \[
+    f(-2) = 3, \qquad f(-1) = 10, \qquad f(3) = -22, \qquad f(5) = 10.
+  \]
+  \item \textit{Tableau de signes et de variations :}
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=3.2, espcl=2.6]{$x$ / 0.8, Signe de $f'(x)$ / 0.9, Variations de $f$ / 1.9}{$-2$, $-1$, $3$, $5$}
+  \tkzTabLine{, +, z, -, z, +, }
+  \tkzTabVar{-/ $3$, +/ $10$, -/ $-22$, +/ $10$}
+\end{tikzpicture}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[xscale=1.15, yscale=0.12]
+  % Grille légère
+  \draw[black!15, very thin] (-2,-25) grid[xstep=1, ystep=10] (5,15);
+  % Axes
+  \draw[->, thick] (-2.4,0) -- (5.5,0) node[right] {$x$};
+  \draw[->, thick] (0,-26) -- (0,17) node[above] {$y$};
+  % Graduations
+  \foreach \x in {-2,-1,1,2,3,4,5} {
+    \draw (\x, 0.9) -- (\x, -0.9) node[below, font=\small] {$\x$};
+  }
+  \foreach \y in {-20,-10} {
+    \draw (0.08, \y) -- (-0.08, \y) node[left, font=\small] {$\y$};
+  }
+  \draw (0.08, 10) -- (-0.08, 10) node[right=4pt, font=\small] {$10$};
+  % Courbe de f(x) = x^3 - 3x^2 - 9x + 5
+  \draw[courbe, domain=-2:5, samples=120] plot (\x, {\x*\x*\x - 3*\x*\x - 9*\x + 5});
+  \node[right] at (4.7,12) {$\Cf$};
+  % Tangentes horizontales aux extrema locaux
+  \draw[tangente, <->] (-1.9,10) -- (-0.15,10);
+  \draw[tangente, <->] (1.9,-22) -- (4.1,-22);
+  % Points remarquables
+  \fill (-2,3) circle (2pt);
+  \fill (-1,10) circle (2.2pt) node[above, xshift=-20pt, yshift=3pt, font=\small] {Max.\ local $(-1\,;\,10)$};
+  \fill (3,-22) circle (2.2pt) node[below, yshift=-3pt, font=\small] {Min.\ local $(3\,;\,-22)$};
+  \fill (5,10) circle (2pt);
+\end{tikzpicture}
+\end{center}
+
+\noindent\textbf{Conclusion :} $f$ est strictement croissante sur $\interff{-2}{-1}$ et sur $\interff{3}{5}$, et strictement décroissante sur $\interff{-1}{3}$. Sur l'intervalle ouvert $\interoo{-2}{5}$, $f$ admet un \textbf{maximum local} égal à $10$ atteint en $x = -1$ (et atteint aussi la valeur maximale $10$ à la borne $x = 5$), et un \textbf{minimum local} (et global) égal à $-22$ atteint en $x = 3$.
+
+\vspace{6pt}
+
+% ==============================================================================
+% Encadrés de synthèse (fin de chapitre)
+% ==============================================================================
+\begin{boitemethode}{Méthodes clés du chapitre}
+\begin{enumerate}
+  \item \textbf{Déterminer l'équation réduite de la tangente $T_a$ à $\Cf$ au point d'abscisse $a$ :}
+  calculer $f(a)$, puis la fonction dérivée $f'(x)$ et le nombre dérivé $f'(a)$, puis écrire $y = f'(a)(x - a) + f(a)$ et développer.
+  \item \textbf{Calculer une dérivée avec méthode :}
+  préciser l'intervalle de dérivabilité ; identifier la structure globale (somme, produit $uv$, quotient $\frac{u}{v}$, composée $g(ax+b)$) ; poser explicitement $u$, $u'$, $v$, $v'$ avant d'appliquer la formule ; mettre au même dénominateur ou factoriser $f'(x)$ en vue de l'étude de signe.
+  \item \textbf{Étudier les variations et les extrema d'une fonction $f$ :}
+  (1) préciser $\mathcal{D}_f$ et $\mathcal{D}_{f'}$ ; (2) calculer et factoriser $f'(x)$ ; (3) étudier le signe de $f'(x)$ sur chaque intervalle (trinôme, quotient, carré toujours positif) ; (4) dresser le tableau de signes de $f'$ et de variations de $f$ avec les valeurs remarquables ; (5) conclure par une phrase sur les variations et les extrema.
+\end{enumerate}
+\end{boitemethode}
+
+\begin{boitemethode}{Erreurs fréquentes à éviter}
+\begin{itemize}
+  \item Confondre l'ordonnée $f(a)$ et le coefficient directeur de la tangente $f'(a)$, ou oublier le terme $-a$ dans la formule $y = f'(a)(x - a) + f(a)$.
+  \item Écrire $(uv)' = u'v'$ ou $\left(\dfrac{u}{v}\right)' = \dfrac{u'}{v'}$ : toujours appliquer $(uv)' = u'v + uv'$ et $\left(\dfrac{u}{v}\right)' = \dfrac{u'v - uv'}{v^2}$ (avec le signe « $-$ » au numérateur et $v^2$ au dénominateur).
+  \item Dériver $x \mapsto \sqrt{x}$ en $0$ : elle est définie en $0$, mais \textbf{non dérivable en $0$} ($\mathcal{D}_{f'} = \interoo{0}{+\infty}$).
+  \item Oublier le facteur $a$ dans la dérivée de $x \mapsto g(ax+b)$, qui vaut $a\,g'(ax+b)$.
+  \item Conclure à la monotonie sur une réunion d'intervalles disjoints (comme $\R^*$ pour $x \mapsto \frac{1}{x}$) au lieu de conclure sur chaque intervalle séparément.
+  \item Conclure qu'il existe un extremum local dès que $f'(x_0) = 0$ sans vérifier que $f'$ \textbf{change de signe} en $x_0$ (contre-exemple : $x \mapsto x^3$ en $0$).
+\end{itemize}
+\end{boitemethode}
+
+\end{document}
