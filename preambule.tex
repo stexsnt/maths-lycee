@@ -1,13 +1,28 @@
+% !TEX program = lualatex
 % ==============================================================================
 % Préambule modulaire — Mathématiques Lycée (LuaLaTeX / TeX Live 2025)
 % Usage dans un fichier de chapitre : \input{../../preambule.tex}
+% Compilable seul en mode aperçu (page de démonstration automatique).
 % ==============================================================================
 
+% --- Détection automatique : inclus via \input vs compilé seul ---
+\newif\ifPreambuleAutonome
+\makeatletter
+\ifx\documentclass\@twoclasseserror
+  \PreambuleAutonomefalse
+\else
+  \PreambuleAutonometrue
+\fi
+\makeatother
+\ifPreambuleAutonome
+  \documentclass[11pt,a4paper]{article}
+\fi
+
 % --- Encodage, polices et langue (LuaLaTeX natif, sans inputenc/fontenc) ---
-\usepackage{fontspec}
 \usepackage{amsmath}
 \usepackage{mathtools}
-\usepackage{unicode-math} % Ne JAMAIS charger amssymb avec unicode-math
+\usepackage{fontspec}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math} % Ne JAMAIS charger amssymb avec unicode-math
 \usepackage[french]{babel}
 
 % Polices standard TeX Live (compatibles Overleaf & Linux cloud)
@@ -33,7 +48,7 @@
 
 % Listes propres à la française
 \setlist[itemize]{label=\textbullet, leftmargin=1.5em, itemsep=2pt}
-\setlist[enumerate]{leftmargin=1.8em, itemsep=3pt}
+\setlist[enumerate]{leftmargin=*, labelsep=0.5em, itemsep=3pt}
 
 % --- Encadrés de cours (lisibles en photocopie N&B) ---
 \usepackage[most]{tcolorbox}
@@ -86,7 +101,15 @@
 \usepackage{tkz-tab}
 
 % Force le rendu noir sur blanc sans fond coloré pour la photocopie
-\tkzTabColors[color=black, backgroundcolor=white]
+\tkzTabSetup[
+  color=black,
+  tcolor=black,
+  tancolor=black,
+  fromcolor=black,
+  arrowcolor=black,
+  doublecolor=white,
+  hcolor=gray
+]
 \tikzset{
   every picture/.style={line cap=round, line join=round},
   courbe/.style={thick, black},
@@ -101,7 +124,7 @@
   language=Python,
   basicstyle=\ttfamily\small,
   keywordstyle=\bfseries,
-  commentstyle=\itshape\color{black!65},
+  commentstyle=\slshape\color{black!65},
   stringstyle=\ttfamily,
   numbers=left,
   numberstyle=\tiny\color{black!60},
@@ -114,7 +137,6 @@
   tabsize=4,
   columns=flexible,
   keepspaces=true,
-  inputencoding=utf8,
   literate=
     {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
     {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
@@ -143,5 +165,53 @@
 \newcommand{\interof}[2]{\left]#1\,;\,#2\right]}
 
 % Inégalités larges à la française par défaut
-\renewcommand{\le}{\leqslant}
-\renewcommand{\ge}{\geqslant}
+\AtBeginDocument{%
+  \renewcommand{\le}{\leqslant}%
+  \renewcommand{\ge}{\geqslant}%
+}
+
+% --- Page de démonstration (exécutée uniquement si compilé seul) ---
+\ifPreambuleAutonome
+\else
+  \expandafter\endinput
+\fi
+
+\begin{document}
+\begin{center}
+  {\Large\bfseries Préambule modulaire — Aperçu de test (LuaLaTeX)}\par
+  \vspace{4pt}
+  {\small Utiliser \texttt{\textbackslash input\{../../preambule.tex\}} dans vos fichiers de cours, exercices et TP.}
+\end{center}
+\vspace{6pt}
+
+\begin{boitecours}{Définition — Test de l'environnement \texttt{boitecours}}
+Pour tout réel $x \in \interff{a}{b} \subset \R$, la fonction $f$ vérifie $f(x) \geqslant 0$ et $f(x) \leqslant M$.
+On note $\Cf$ sa courbe représentative et l'intégrale associée $\int_a^b f(x)\dx$.
+\end{boitecours}
+
+\begin{boitemethode}{Méthode — Test de l'environnement \texttt{boitemethode}}
+Cet encadré sobre en noir et blanc garantit une lecture nette après photocopie.
+\end{boitemethode}
+
+\medskip
+\noindent\textbf{Tableau de variations (\texttt{tkz-tab}, noir sur blanc) :}
+\begin{center}
+\begin{tikzpicture}
+  \tkzTabInit[lgt=2.6, espcl=2.5]{$x$/1, $f'(x)$/1, $f$/1.8}{$-\infty$, $0$, $+\infty$}
+  \tkzTabLine{, -, z, +, }
+  \tkzTabVar{+/$+\infty$, -/$-1$, +/$+\infty$}
+\end{tikzpicture}
+\end{center}
+
+\medskip
+\noindent\textbf{Bloc de code Python (\texttt{listings}, style \texttt{pythonlycee}) :}
+\begin{lstlisting}
+# Méthode d'Euler : approximation de exp(1)
+def approx_e(n):
+    y = 1.0
+    h = 1.0 / n
+    for _ in range(n):
+        y = y * (1 + h)
+    return y
+\end{lstlisting}
+\end{document}
