@@ -1,165 +1,177 @@
-"""
-TP Python — Première Spécialité Mathématiques
-Chapitre 04 : Dérivation locale et globale (squelette élève).
+"""TP Python — Première Spécialité Mathématiques (Chapitre 04 : Dérivation).
 
-Thème : Approximation numérique du nombre dérivé, convergence des sécantes
-vers la tangente, non-dérivabilité en 0 et recherche d'extrema locaux.
+Thème : De la droite sécante à la tangente — et un problème d'optimisation.
+Squelette élève à compléter aux emplacements marqués `# TODO`.
 """
 
 from __future__ import annotations
 
-import math
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
+import matplotlib.pyplot as plt
 
 
 # ==============================================================================
-# Fonctions de référence du chapitre (programme de Première Spécialité)
+# Partie A — De la droite sécante à la tangente
 # ==============================================================================
 
-def d(t: float) -> float:
-    """Distance parcourue (en m) de l'activité d'introduction : d(t) = 5t^2."""
-    return 5.0 * t**2
+def f_carre(x: float) -> float:
+    """Retourne l'image de x par la fonction carré x -> x^2."""
+    return x ** 2
 
 
-def f(x: float) -> float:
-    """Fonction polynomiale fil rouge : f(x) = x^3 - 3x + 1."""
-    return x**3 - 3.0 * x + 1.0
+def f_abs(x: float) -> float:
+    """Retourne l'image de x par la fonction valeur absolue x -> |x|."""
+    return abs(x)
 
 
-def f_prime_exacte(x: float) -> float:
-    """Fonction dérivée exacte de f : f'(x) = 3x^2 - 3."""
-    return 3.0 * x**2 - 3.0
+def taux_variation(f: Callable[[float], float], a: float, h: float) -> float:
+    """Calcule le taux de variation (f(a + h) - f(a)) / h pour h != 0."""
+    # TODO 1 : lever ValueError si h == 0, puis retourner (f(a + h) - f(a)) / h
+    raise NotImplementedError("Compléter taux_variation")
 
 
-# ==============================================================================
-# Partie 1 : Taux de variation à droite, à gauche et centré
-# ==============================================================================
-
-def taux_variation_droite(
-    func: Callable[[float], float], a: float, h: float
+def ordonnee_secante(
+    f: Callable[[float], float], a: float, h: float, x: float
 ) -> float:
-    """Calcule le taux de variation à droite (f(a + h) - f(a)) / h pour h > 0."""
-    if h <= 0:
-        raise ValueError("Le pas h doit être strictement positif.")
-    # TODO : renvoyer (func(a + h) - func(a)) / h
-    raise NotImplementedError("Compléter taux_variation_droite.")
+    """Calcule l'ordonnée du point d'abscisse x sur la sécante (A M_h)."""
+    # TODO 2 : utiliser taux_variation(f, a, h) pour calculer
+    #          tau(h) * (x - a) + f(a)
+    raise NotImplementedError("Compléter ordonnee_secante")
 
 
-def taux_variation_gauche(
-    func: Callable[[float], float], a: float, h: float
-) -> float:
-    """Calcule le taux de variation à gauche (f(a - h) - f(a)) / (-h) pour h > 0."""
-    if h <= 0:
-        raise ValueError("Le pas h doit être strictement positif.")
-    # TODO : renvoyer (func(a) - func(a - h)) / h
-    raise NotImplementedError("Compléter taux_variation_gauche.")
+def tracer_secantes_carre(
+    a: float = 1.0,
+    liste_h: list[float] | None = None,
+    chemin_sortie: str | None = None,
+    afficher: bool = True,
+):
+    """Trace f(x) = x^2, une suite de sécantes en a et la tangente T_a en N&B."""
+    if liste_h is None:
+        liste_h = [2.0, 1.0, 0.5, 0.1]
+
+    fig, ax = plt.subplots(figsize=(7.5, 5.0))
+    xs = [-0.5 + k * 4.0 / 200 for k in range(201)]
+    ys = [f_carre(x) for x in xs]
+    ax.plot(xs, ys, color="black", linestyle="-", linewidth=2.0, label="Courbe de $f(x)=x^2$")
+
+    # TODO 3 : pour chaque h de liste_h, tracer la sécante (A M_h) sur xs
+    #          avec un style de trait distinct (lisible en noir et blanc)
+    #          et placer le point M_h(a + h, f(a + h)).
+    # TODO 4 : tracer la tangente T_a d'équation y = 2a(x - a) + a^2
+    #          et placer le point A(a, f(a)).
+
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_ylim(-1.0, 9.5)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("$y$")
+    ax.set_title("Suite de sécantes se rapprochant de la tangente en $a = 1$")
+    ax.grid(True, linestyle=":", linewidth=0.6, color="0.7")
+    ax.legend()
+
+    if chemin_sortie:
+        fig.savefig(chemin_sortie, dpi=150, bbox_inches="tight")
+    if afficher:
+        plt.show()
+    return fig, ax
 
 
-def taux_variation_centre(
-    func: Callable[[float], float], a: float, h: float
-) -> float:
-    """Calcule le taux de variation centré (f(a + h) - f(a - h)) / (2h) pour h > 0."""
-    if h <= 0:
-        raise ValueError("Le pas h doit être strictement positif.")
-    # TODO : renvoyer (func(a + h) - func(a - h)) / (2.0 * h)
-    raise NotImplementedError("Compléter taux_variation_centre.")
+def tracer_secantes_abs(
+    liste_h: list[float] | None = None,
+    chemin_sortie: str | None = None,
+    afficher: bool = True,
+):
+    """Observe les sécantes en a = 0 pour la fonction valeur absolue f(x) = |x|."""
+    if liste_h is None:
+        liste_h = [1.5, 0.5, -0.5, -1.5]
 
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    xs = [-2.0 + k * 4.0 / 200 for k in range(201)]
+    ys = [f_abs(x) for x in xs]
+    ax.plot(xs, ys, color="black", linestyle="-", linewidth=2.0, label="Courbe de $f(x)=|x|$")
 
-def tableau_convergence(
-    func: Callable[[float], float],
-    a: float,
-    derivee_exacte: float,
-    exposants: Iterable[int] = range(1, 9),
-) -> list[dict[str, float]]:
-    """Compare les erreurs des taux à droite et centré pour h = 10**(-k)."""
-    resultats: list[dict[str, float]] = []
-    # TODO : pour chaque k dans exposants, calculer h = 10.0 ** (-k),
-    # tau_d, tau_c, err_d = abs(tau_d - derivee_exacte), err_c = abs(tau_c - derivee_exacte),
-    # puis ajouter le dictionnaire {"k": k, "h": h, "tau_d": tau_d, "err_d": err_d,
-    # "tau_c": tau_c, "err_c": err_c} dans resultats.
-    raise NotImplementedError("Compléter tableau_convergence.")
+    # TODO 5 : calculer taux_variation(f_abs, 0.0, h) pour chaque h de liste_h,
+    #          tracer les sécantes à droite (h > 0) et à gauche (h < 0)
+    #          avec des styles de trait distincts en noir et blanc.
+
+    ax.set_xlim(-2.0, 2.0)
+    ax.set_ylim(-0.5, 2.2)
+    ax.set_xlabel("$x$")
+    ax.set_ylabel("$y$")
+    ax.set_title("Sécantes en $a = 0$ pour $f(x) = |x|$ : pas de tangente unique")
+    ax.grid(True, linestyle=":", linewidth=0.6, color="0.7")
+    ax.legend()
+
+    if chemin_sortie:
+        fig.savefig(chemin_sortie, dpi=150, bbox_inches="tight")
+    if afficher:
+        plt.show()
+    return fig, ax
 
 
 # ==============================================================================
-# Partie 2 : Sécantes et tangente T_a
+# Partie B — Problème d'optimisation : la boîte sans couvercle
 # ==============================================================================
 
-def coefficients_secante(
-    func: Callable[[float], float], a: float, h: float
+def volume_boite(x: float) -> float:
+    """Calcule le volume V(x) = x * (20 - 2x)^2 (en cm^3) pour x dans [0 ; 10]."""
+    # TODO 6 : lever ValueError si x < 0 ou x > 10, puis retourner x * (20 - 2*x)**2
+    raise NotImplementedError("Compléter volume_boite")
+
+
+def derivee_volume(x: float) -> float:
+    """Calcule la dérivée V'(x) = 12x^2 - 160x + 400."""
+    # TODO 7 : retourner l'expression de V'(x) établie dans le cours
+    raise NotImplementedError("Compléter derivee_volume")
+
+
+def balayer_maximum(
+    f: Callable[[float], float], a: float, b: float, n: int
 ) -> tuple[float, float]:
-    """Renvoie (m, p) de la sécante (A M_h) : y = m*x + p pour h != 0."""
-    if h == 0:
-        raise ValueError("Le pas h doit être non nul.")
-    # TODO : calculer la pente m et l'ordonnée à l'origine p = func(a) - m * a
-    raise NotImplementedError("Compléter coefficients_secante.")
+    """Estime le maximum de f sur [a ; b] par balayage régulier de n subdivisions.
 
-
-def coefficients_tangente(
-    func: Callable[[float], float], a: float, h: float = 1e-6
-) -> tuple[float, float]:
-    """Renvoie une approximation (m, p) de la tangente T_a : y = m*x + p."""
-    if h <= 0:
-        raise ValueError("Le pas h doit être strictement positif.")
-    # TODO : approcher f'(a) par taux_variation_centre(func, a, h), puis calculer p
-    raise NotImplementedError("Compléter coefficients_tangente.")
-
-
-# ==============================================================================
-# Partie 3 : Étude numérique de la non-dérivabilité en 0 (|x| et sqrt(x))
-# ==============================================================================
-
-def etudier_non_derivabilite_zero(
-    exposants: Iterable[int] = range(1, 7),
-) -> dict[str, list[tuple[float, float]]]:
-    """Étudie les taux de variation en a = 0 pour x |-> |x| et x |-> sqrt(x)."""
-    # TODO : construire et renvoyer un dictionnaire avec les clés :
-    # "abs_droite", "abs_gauche", "abs_centre", "sqrt_droite",
-    # chacune associée à la liste des couples (h, taux) pour h = 10**(-k).
-    raise NotImplementedError("Compléter etudier_non_derivabilite_zero.")
-
-
-# ==============================================================================
-# Partie 4 : Détection d'extrema locaux par changement de signe de f'
-# ==============================================================================
-
-def detecter_extrema_locaux(
-    func: Callable[[float], float],
-    a: float,
-    b: float,
-    n: int = 200,
-    h: float = 1e-5,
-    tol: float = 1e-7,
-) -> list[tuple[float, float, str]]:
+    Retourne le couple (x_max, y_max) obtenu sur les n + 1 points réguliers.
     """
-    Détecte les extrema locaux de func sur ]a ; b[ par balayage en n pas
-    et affinement par dichotomie sur le changement de signe de la dérivée approchée.
+    # TODO 8 : vérifier que a < b et n > 0 (sinon lever ValueError),
+    #          puis parcourir x_k = a + k * (b - a) / n pour k = 0..n
+    #          en mémorisant la plus grande valeur rencontrée.
+    raise NotImplementedError("Compléter balayer_maximum")
 
-    Renvoie une liste de triplets (x0, func(x0), nature) où nature vaut
-    "maximum" ou "minimum".
-    """
-    if a >= b:
-        raise ValueError("Il faut a < b.")
-    if n < 2:
-        raise ValueError("Le nombre de subdivisions n doit être au moins égal à 2.")
-    if h <= 0 or tol <= 0:
-        raise ValueError("Les paramètres h et tol doivent être strictement positifs.")
-    # TODO :
-    # 1. Construire les abscisses x_i = a + i * (b - a) / n pour i = 0..n
-    #    et les dérivées approchées d_i = taux_variation_centre(func, x_i, h).
-    # 2. Repérer chaque changement de signe strict (+ vers - : "maximum",
-    #    - vers + : "minimum") et affiner x0 par dichotomie jusqu'à largeur <= tol.
-    # 3. Gérer le cas d'un nœud intérieur où d_i == 0 avec d_{i-1} et d_{i+1}
-    #    de signes contraires (sans compter un point sans changement de signe).
-    raise NotImplementedError("Compléter detecter_extrema_locaux.")
+
+def tracer_volume_et_derivee(
+    n: int = 400,
+    chemin_sortie: str | None = None,
+    afficher: bool = True,
+):
+    """Trace V(x) et V'(x) sur [0 ; 10] en noir et blanc pour relier maximum et signe."""
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.5, 6.5), sharex=True)
+
+    # TODO 9 : calculer les listes xs, ys_v = [volume_boite(x) ...],
+    #          ys_dv = [derivee_volume(x) ...], estimer le maximum avec
+    #          balayer_maximum(volume_boite, 0.0, 10.0, n), puis tracer V et V'
+    #          avec des styles de trait lisibles en noir et blanc.
+
+    ax1.set_ylabel("Volume $V(x)$ (cm$^3$)")
+    ax1.set_title("Optimisation du volume de la boîte et signe de $V'(x)$")
+    ax1.grid(True, linestyle=":", linewidth=0.6, color="0.7")
+
+    ax2.set_xlabel("Côté du carré découpé $x$ (cm)")
+    ax2.set_ylabel("Dérivée $V'(x)$")
+    ax2.grid(True, linestyle=":", linewidth=0.6, color="0.7")
+
+    if chemin_sortie:
+        fig.savefig(chemin_sortie, dpi=150, bbox_inches="tight")
+    if afficher:
+        plt.show()
+    return fig, (ax1, ax2)
 
 
 if __name__ == "__main__":
-    print("=== TP Python — Chapitre 04 : Dérivation (squelette élève) ===")
-    try:
-        print("Test rapide sur d(t) = 5t^2 en t = 2 (attendu : 20) :")
-        print("  tau_d(1e-3) =", taux_variation_droite(d, 2.0, 1e-3))
-        print("  tau_c(1e-3) =", taux_variation_centre(d, 2.0, 1e-3))
-        print("Extrema locaux de f sur ]-2 ; 2[ :", detecter_extrema_locaux(f, -2.0, 2.0))
-    except NotImplementedError as err:
-        print(f"Fonction non encore complétée : {err}")
-        print("Complétez les blocs # TODO puis lancez pytest scripts/test_tp.py.")
+    print("TP Python — Compléter les fonctions marquées # TODO puis exécuter ce script.")
+    # Exemple d'essais à décommenter une fois les fonctions complétées :
+    # for h in [2.0, 1.0, 0.5, 0.1, 0.01]:
+    #     print(f"h = {h:>5} -> tau(h) = {taux_variation(f_carre, 1.0, h):.4f}")
+    # tracer_secantes_carre(a=1.0)
+    # tracer_secantes_abs()
+    # x_m, v_m = balayer_maximum(volume_boite, 0.0, 10.0, 1000)
+    # print(f"Maximum estimé : x ≈ {x_m:.3f} cm, V(x) ≈ {v_m:.2f} cm^3")
+    # tracer_volume_et_derivee()

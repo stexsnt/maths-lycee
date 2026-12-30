@@ -2,208 +2,220 @@
 \documentclass[11pt,a4paper]{article}
 
 \input{../../preambule.tex}
+\usetikzlibrary{babel}
 
-\fancyhead[L]{\small Première Spécialité Mathématiques}
-\fancyhead[R]{\small Chapitre 04 --- TP Python : Dérivation}
+% En-têtes
+\fancyhead[L]{Première Spécialité Mathématiques — TP Python}
+\fancyhead[R]{Chapitre 04 — Dérivation locale et globale}
 
 \begin{document}
 
+% ==============================================================================
+% Titre du TP
+% ==============================================================================
 \begin{center}
-  {\LARGE\bfseries TP Python --- Chapitre 04 : Dérivation locale et globale}\\[6pt]
-  {\large Approximation du nombre dérivé, sécantes vers tangente et recherche d'extrema locaux}\\[4pt]
-  {\small\itshape Fichier à compléter : \texttt{scripts/tp\_eleve.py} \quad|\quad Validation : \texttt{pytest -v scripts/test\_tp.py}}
+  \rule{\linewidth}{1.2pt}\\[6pt]
+  {\LARGE\bfseries TP Python — De la droite sécante à la tangente}\\[3pt]
+  {\large\bfseries et un problème d'optimisation}\\[4pt]
+  {\normalsize Première Spécialité Mathématiques \quad|\quad Chapitre 04 : Dérivation \quad|\quad Durée : 1\,h}\\[4pt]
+  \rule{\linewidth}{0.6pt}
 \end{center}
 
-\vspace{4pt}
+\vspace{2pt}
+\noindent\textbf{Fichier à compléter :} \texttt{scripts/tp\_eleve.py} (emplacements marqués \texttt{\# TODO}).\\
+\noindent\textbf{Bibliothèque graphique :} \texttt{matplotlib.pyplot} (figures conçues en noir et blanc avec styles de traits distincts).
 
-\begin{boitecours}{Objectifs du TP et lien avec le cours}
+\begin{boitecours}{Objectifs du TP}
 \begin{itemize}
-  \item Approcher numériquement le nombre dérivé $f'(a)$ à l'aide des taux de variation à droite $\tau_d(h)$, à gauche $\tau_g(h)$ et centré $\tau_c(h)$, puis comparer leur précision (lien avec le \textbf{§~I.1} et l'activité d'introduction $d(t)=5t^2$).
-  \item Observer numériquement et géométriquement la convergence des sécantes $(AM_h)$ vers la tangente $T_a : y = f'(a)(x-a) + f(a)$ (lien avec le \textbf{§~I.2}).
-  \item Expérimenter la non-dérivabilité en $0$ des fonctions $x \mapsto |x|$ et $x \mapsto \sqrt{x}$, et repérer un piège classique du taux centré (lien avec le \textbf{§~I.3}).
-  \item Détecter automatiquement les extrema locaux d'une fonction dérivable sur un intervalle ouvert $\interoo{a}{b}$ par changement de signe de la dérivée approchée (lien avec le \textbf{§~IV.2}).
+  \item Programmer le calcul d'un taux de variation $\tau(h) = \dfrac{f(a+h)-f(a)}{h}$ et l'équation d'une sécante $(AM_h)$.
+  \item Visualiser avec \texttt{matplotlib} la convergence d'une suite de sécantes vers la tangente $T_a$ pour $f(x) = x^2$, puis observer l'absence de tangente unique pour $f(x) = |x|$ en $0$.
+  \item Résoudre un problème d'optimisation concret (volume maximal d'une boîte sans couvercle) par balayage numérique en Python, puis relier l'estimation obtenue à l'étude du signe de la dérivée $V'(x)$ vue en cours.
 \end{itemize}
 \end{boitecours}
 
-\noindent\textbf{Fonctions fil rouge du TP.}
-Dans le fichier \texttt{scripts/tp\_eleve.py}, on dispose déjà de trois fonctions Python :
-\begin{itemize}
-  \item la fonction de l'activité d'introduction du cours : $d(t) = 5t^2$, définie sur $\interff{0}{4}$ ;
-  \item la fonction polynomiale cubique : $f(x) = x^3 - 3x + 1$, définie et dérivable sur $\R$ ;
-  \item sa dérivée exacte : $f'(x) = 3x^2 - 3$.
-\end{itemize}
+% ==============================================================================
+% Partie A : De la droite sécante à la tangente
+% ==============================================================================
+\section*{Partie A — De la droite sécante à la tangente}
+
+On considère d'abord la fonction carré $f(x) = x^2$ définie sur $\R$, de courbe représentative $\Cf$.
+On fixe le point $A\bigl(a\,;\,f(a)\bigr)$ de $\Cf$ et, pour un réel $h \neq 0$, le point $M_h\bigl(a+h\,;\,f(a+h)\bigr)$.
+
+\subsection*{1. Compréhension mathématique (avant de coder)}
+
+\begin{enumerate}
+  \item On se place en $a = 1$, donc $A(1\,;\,1)$. Exprimer le taux de variation
+  \[
+    \tau(h) = \frac{f(1+h) - f(1)}{h}
+  \]
+  en fonction de $h$ ($h \neq 0$), puis simplifier l'expression. Vers quelle valeur tend $\tau(h)$ lorsque $h$ se rapproche de $0$ ? Retrouver ainsi $f'(1)$ et l'équation réduite de la tangente $T_1$.
+  \item Justifier que la droite sécante $(AM_h)$ a pour équation réduite :
+  \[
+    y = \tau(h)\,(x - a) + f(a).
+  \]
+  \item Sur la figure ci-dessous, comment évolue la position de la droite $(AM_h)$ lorsque $h$ prend successivement les valeurs $2$, $1$, $0{,}5$ et $0{,}1$ ?
+\end{enumerate}
 
 \begin{center}
-\begin{tikzpicture}[xscale=2.4, yscale=0.078]
-  % Grille sobre N&B
-  \draw[black!15, very thin] (0,0) grid[xstep=0.5, ystep=10] (3.6,65);
+\begin{tikzpicture}[scale=0.95]
+  % Grille discrète N&B
+  \draw[very thin, black!18] (-0.5,-0.5) grid (3.5,4.5);
   % Axes
-  \draw[->, thick] (0,0) -- (3.75,0) node[right] {$t$ (s)};
-  \draw[->, thick] (0,0) -- (0,67) node[above] {$d(t)$ (m)};
-  % Graduations
-  \foreach \x in {1,2,3} {
-    \draw (\x,1.4) -- (\x,-1.4) node[below] {$\x$};
-  }
-  \foreach \y in {10,20,30,40,50,60} {
-    \draw (0.04,\y) -- (-0.04,\y) node[left] {\small $\y$};
-  }
-  % Courbe d(t) = 5t^2
-  \draw[courbe, domain=0:3.55, samples=80] plot (\x, {5*\x*\x});
-  \node[above left] at (3.45,60) {$\mathcal{C}_d : y = 5t^2$};
+  \draw[->, thick] (-0.6,0) -- (3.7,0) node[right] {$x$};
+  \draw[->, thick] (0,-0.6) -- (0,4.7) node[above] {$y$};
+  \foreach \x in {1,2,3} \draw (\x,0.08) -- (\x,-0.08) node[below] {\small $\x$};
+  \foreach \y in {1,2,3,4} \draw (0.08,\y) -- (-0.08,\y) node[left] {\small $\y$};
+  \node[below left] at (0,0) {\small $0$};
 
-  % Sécante h = 1.5 : A(2,20) et M_{1.5}(3.5, 61.25), pente 27.5, y = 27.5t - 35
-  \draw[black!55, loosely dashed, thick] (1.3, 0.75) -- (3.55, 62.625);
-  \fill[black!70] (3.5, 61.25) circle (1.6pt) node[right] {\small $M_{1{,}5}$};
+  % Parabole y = x^2 (tronquée à y = 4.5, soit x <= 2.12)
+  \draw[courbe, domain=-0.5:2.12, samples=80] plot (\x, {\x*\x});
+  \node[right] at (2.12,4.35) {\small $\Cf : y = x^2$};
 
-  % Sécante h = 1 : A(2,20) et M_1(3,45), pente 25, y = 25t - 30
-  \draw[black!75, dashed, thick] (1.25, 1.25) -- (3.55, 58.75);
-  \fill[black!85] (3, 45) circle (1.6pt) node[right] {\small $M_{1}$};
+  % Sécante h = 1 : pente 3, y = 3(x-1) + 1 = 3x - 2
+  \draw[asymptote, domain=0.55:2.15] plot (\x, {3*\x - 2});
+  \node[right] at (2.15,4.05) {\small $(AM_1)$};
 
-  % Tangente T_2 : y = 20t - 20
-  \draw[tangente, line width=1.1pt] (1.0, 0) -- (3.55, 51);
-  \node[below right] at (2.85, 36.5) {$T_2 : y = 20t - 20$};
+  % Tangente T_1 : y = 2x - 1
+  \draw[tangente, domain=0.3:2.7] plot (\x, {2*\x - 1});
+  \node[right] at (2.7,4.4) {\small $T_1 : y = 2x - 1$};
 
-  % Point A(2, 20)
-  \fill[black] (2, 20) circle (2pt) node[above left] {$A(2\,;\,20)$};
+  % Points A(1,1) et M_1(2,4)
+  \filldraw[black] (1,1) circle (2.2pt) node[below right] {\small $A(1\,;\,1)$};
+  \filldraw[white, draw=black, thick] (2,4) circle (2.4pt);
+  \node[left] at (1.92,4.0) {\small $M_1(2\,;\,4)$};
 \end{tikzpicture}
-
-\smallskip
-{\small\itshape Figure 1 --- Convergence des sécantes $(AM_h)$ vers la tangente $T_2$ pour $d(t) = 5t^2$ en $a = 2$.}
 \end{center}
 
-% ==============================================================================
-\section{Taux de variation à droite, à gauche et centré}
-% ==============================================================================
+\subsection*{2. Implémentation et visualisation sur $f(x) = x^2$}
 
-Pour une fonction $g$ définie au voisinage d'un réel $a$ et un pas $h > 0$, on considère trois approximations du nombre dérivé $g'(a)$ :
-\begin{align*}
-  \tau_d(h) &= \frac{g(a+h) - g(a)}{h}, &
-  \tau_g(h) &= \frac{g(a-h) - g(a)}{-h} = \frac{g(a) - g(a-h)}{h}, &
-  \tau_c(h) &= \frac{g(a+h) - g(a-h)}{2h}.
-\end{align*}
+Ouvrir \texttt{scripts/tp\_eleve.py} et compléter les fonctions suivantes :
 
-\subsection*{A. Travail préparatoire sur papier}
-\begin{enumerate}
-  \item Pour $d(t) = 5t^2$ en $a = 2$ et $h > 0$, montrer par le calcul que $\tau_d(h) = 20 + 5h$ et $\tau_c(h) = 20$. Que remarque-t-on sur la précision du taux centré pour cette fonction ?
-  \item Pour $f(x) = x^3 - 3x + 1$ en $a = 2$ et $h > 0$ :
-  \begin{enumerate}
-    \item Calculer $f(2)$ et $f'(2)$.
-    \item Développer $f(2+h)$ et $f(2-h)$, puis vérifier que $\tau_d(h) = 9 + 6h + h^2$ et $\tau_c(h) = 9 + h^2$.
-    \item Comparer les erreurs $|\tau_d(h) - 9|$ et $|\tau_c(h) - 9|$ lorsque $h = 10^{-3}$.
-  \end{enumerate}
-\end{enumerate}
+\begin{lstlisting}[caption={Signature des fonctions à compléter dans \texttt{scripts/tp\_eleve.py}}]
+def taux_variation(f, a: float, h: float) -> float:
+    """Calcule le taux de variation (f(a + h) - f(a)) / h pour h != 0."""
+    ...
 
-\subsection*{B. Implémentation Python}
-\begin{enumerate}[resume]
-  \item Dans \texttt{scripts/tp\_eleve.py}, compléter les trois fonctions suivantes (chacune doit lever une exception \texttt{ValueError} si $h \le 0$) :
-  \begin{itemize}
-    \item \texttt{taux\_variation\_droite}, \texttt{taux\_variation\_gauche} et \texttt{taux\_variation\_centre}.
-  \end{itemize}
-  \item Compléter la fonction \texttt{tableau\_convergence} (de paramètres \texttt{func}, \texttt{a}, \texttt{derivee\_exacte} et \texttt{exposants}) afin qu'elle renvoie, pour chaque entier $k$ de \texttt{exposants} (avec $h = 10^{-k}$), un dictionnaire contenant les clés \texttt{"k"}, \texttt{"h"}, \texttt{"tau\_d"}, \texttt{"err\_d"}, \texttt{"tau\_c"} et \texttt{"err\_c"}.
-\end{enumerate}
-
-\begin{lstlisting}[caption={Extrait de \texttt{scripts/tp\_eleve.py} --- Partie 1}]
-def taux_variation_centre(func, a: float, h: float) -> float:
-    """Calcule le taux de variation centré (f(a + h) - f(a - h)) / (2h)."""
-    if h <= 0:
-        raise ValueError("Le pas h doit être strictement positif.")
-    # A compléter : renvoyer (func(a + h) - func(a - h)) / (2.0 * h)
+def ordonnee_secante(f, a: float, h: float, x: float) -> float:
+    """Calcule l'ordonnee du point d'abscisse x sur la secante (A M_h)."""
+    ...
 \end{lstlisting}
 
-\begin{enumerate}[resume]
-  \item Exécuter le programme sur $f(x) = x^3 - 3x + 1$ en $a = 2$ pour $k$ allant de $1$ à $8$.
-  \begin{enumerate}
-    \item Jusqu'à quel exposant $k$ l'erreur $|\tau_c(10^{-k}) - 9|$ diminue-t-elle ?
-    \item Pourquoi l'erreur du taux centré augmente-t-elle à nouveau pour $k \ge 6$ ? (On pourra réfléchir à la représentation limitée des nombres décimaux en machine lors de la soustraction de deux nombres très proches.)
-  \end{enumerate}
-\end{enumerate}
-
-% ==============================================================================
-\section{Des sécantes \texorpdfstring{$(AM_h)$}{(AMh)} vers la tangente \texorpdfstring{$T_a$}{Ta}}
-% ==============================================================================
-
-Pour $h \neq 0$, la sécante $(AM_h)$ passant par $A(a\,;\,g(a))$ et $M_h(a+h\,;\,g(a+h))$ a pour équation réduite $y = mx + p$ avec :
-\[
-  m = \frac{g(a+h) - g(a)}{h}
-  \qquad \text{et} \qquad
-  p = g(a) - m \cdot a.
-\]
-Lorsque $g$ est dérivable en $a$, la tangente $T_a$ a pour équation réduite $y = g'(a)(x - a) + g(a)$, soit $y = m_T x + p_T$ avec $m_T = g'(a)$ et $p_T = g(a) - g'(a)a$.
-
-\begin{enumerate}[resume]
-  \item Déterminer à la main l'équation réduite exacte de la tangente $T_2$ à la courbe $\Cf$ de $f(x) = x^3 - 3x + 1$ au point d'abscisse $a = 2$.
-  \item Compléter la fonction \texttt{coefficients\_secante} (de paramètres \texttt{func}, \texttt{a}, \texttt{h}) qui renvoie le couple \texttt{(m, p)} pour $h \neq 0$ et lève \texttt{ValueError} si $h = 0$.
-  \item Compléter la fonction \texttt{coefficients\_tangente} (de paramètres \texttt{func}, \texttt{a} et par défaut \texttt{h=1e-6}) qui approche la pente à l'aide de \texttt{taux\_variation\_centre} et renvoie le couple \texttt{(m, p)}.
-  \item Vérifier numériquement que pour $f$ en $a = 2$, les sécantes correspondant à $h = 1$, $h = 0{,}5$ puis $h = 0{,}2$ se rapprochent de la tangente $T_2 : y = 9x - 15$.
-\end{enumerate}
-
-% ==============================================================================
-\section{Expérimentation de la non-dérivabilité en \texorpdfstring{$0$}{0}}
-% ==============================================================================
-
-On étudie numériquement les deux fonctions non dérivables en $0$ vues dans le cours (\textbf{§~I.3}) : la fonction valeur absolue $x \mapsto |x|$ (notée \texttt{abs} en Python) et la fonction racine carrée $x \mapsto \sqrt{x}$ (notée \texttt{math.sqrt}).
-
-\begin{enumerate}[resume]
-  \item Compléter la fonction \texttt{etudier\_non\_derivabilite\_zero} (par défaut pour \texttt{exposants=range(1, 7)}) afin qu'elle renvoie un dictionnaire contenant quatre listes de couples \texttt{(h, taux)} pour $h = 10^{-k}$ :
-  \begin{itemize}
-    \item \texttt{"abs\_droite"}, \texttt{"abs\_gauche"} et \texttt{"abs\_centre"} pour $x \mapsto |x|$ en $a = 0$ ;
-    \item \texttt{"sqrt\_droite"} pour $x \mapsto \sqrt{x}$ en $a = 0$.
-  \end{itemize}
-  \item Analyser les valeurs affichées pour $x \mapsto |x|$ en $0$ :
-  \begin{enumerate}
-    \item Que valent $\tau_d(h)$ et $\tau_g(h)$ pour tout $h > 0$ ? Retrouve-t-on le point anguleux vu en cours ?
-    \item \textbf{Piège numérique :} que renvoie $\tau_c(h)$ pour tout $h > 0$ ? Expliquer pourquoi le taux centré ne suffit jamais à lui seul à prouver qu'une fonction est dérivable en un point.
-  \end{enumerate}
-  \item Analyser les valeurs affichées pour $x \mapsto \sqrt{x}$ en $0$ :
-  \begin{enumerate}
-    \item Exprimer $\tau_d(h)$ en fonction de $h$ pour $h > 0$ et vérifier la valeur obtenue pour $h = 10^{-6}$.
-    \item Que se passe-t-il si l'on appelle \texttt{taux\_variation\_gauche} sur \texttt{math.sqrt} en $a = 0$ avec $h = 0{,}01$ ? Justifier à l'aide du domaine de définition $\interfo{0}{+\infty}$ de la fonction racine carrée.
-  \end{enumerate}
-\end{enumerate}
-
-% ==============================================================================
-\section{Recherche d'extrema locaux par changement de signe de \texorpdfstring{$f'$}{f'}}
-% ==============================================================================
-
-D'après le \textbf{§~IV.2} du cours, si une fonction $g$ est dérivable sur un intervalle ouvert $\interoo{a}{b}$ et si sa dérivée $g'$ s'annule en $x_0 \in \interoo{a}{b}$ \textbf{en changeant de signe}, alors $g$ admet un extremum local en $x_0$ :
-\begin{itemize}
-  \item passage de $g' > 0$ à $g' < 0$ : \textbf{maximum local} ;
-  \item passage de $g' < 0$ à $g' > 0$ : \textbf{minimum local}.
-\end{itemize}
-
-\begin{boitemethode}{Principe de l'algorithme de détection par balayage et dichotomie}
-On découpe $\interff{a}{b}$ en $n$ sous-intervalles de longueur $\Delta x = \dfrac{b-a}{n}$ aux points $x_i = a + i\Delta x$ ($0 \le i \le n$), et on approche $g'(x_i)$ par $d_i = \tau_c(x_i, h)$.
 \begin{enumerate}
-  \item Si $d_i$ et $d_{i+1}$ sont de signes strictement contraires, il y a un changement de signe dans $\interoo{x_i}{x_{i+1}}$ : on resserre cet encadrement par \textbf{dichotomie} (en coupant l'intervalle en deux à chaque étape) jusqu'à ce que sa longueur soit inférieure ou égale à \texttt{tol}.
-  \item Si $d_i = 0$ exactement en un point intérieur ($0 < i < n$), on vérifie que $d_{i-1}$ et $d_{i+1}$ sont de signes contraires avant de conclure à un extremum local.
+  \item \textbf{(\texttt{\# TODO 1})} Compléter \texttt{taux\_variation(f, a, h)}. Penser à rejeter le cas interdit $h = 0$ en levant une exception \texttt{ValueError}.
+  \item \textbf{(\texttt{\# TODO 2})} Compléter \texttt{ordonnee\_secante(f, a, h, x)} en appelant \texttt{taux\_variation}.
+  \item \textbf{(\texttt{\# TODO 3} et \texttt{\# TODO 4})} Dans \texttt{tracer\_secantes\_carre}, tracer sur le même graphique :
+  \begin{itemize}
+    \item la courbe $\Cf$ de $f(x) = x^2$ en trait plein noir (\texttt{linestyle="-"}) ;
+    \item les sécantes $(AM_h)$ pour $h \in \{2\,;\,1\,;\,0{,}5\,;\,0{,}1\}$ en utilisant des styles de trait distincts (\texttt{":"}, \texttt{"-."}, \texttt{"--"}) afin que la figure reste lisible en noir et blanc, ainsi que les points $M_h$ ;
+    \item la tangente $T_1$ d'équation $y = 2(x - 1) + 1$ et le point $A(1\,;\,1)$.
+  \end{itemize}
+  \item Exécuter le script : vérifier dans le terminal les valeurs de $\tau(h)$ pour $h = 2\,;\,1\,;\,0{,}5\,;\,0{,}1\,;\,0{,}01$, et observer sur le graphique le pivotement progressif des sécantes vers $T_1$.
 \end{enumerate}
+
+\subsection*{3. Un cas de non-dérivabilité : $f(x) = |x|$ en $a = 0$}
+
+\begin{enumerate}
+  \item Calculer à la main $\tau(h) = \dfrac{|0 + h| - |0|}{h} = \dfrac{|h|}{h}$ lorsque $h > 0$, puis lorsque $h < 0$.
+  \item \textbf{(\texttt{\# TODO 5})} Compléter \texttt{tracer\_secantes\_abs} pour tracer la courbe de $x \mapsto |x|$ et les sécantes passant par $O(0\,;\,0)$ pour $h \in \{1{,}5\,;\,0{,}5\,;\,-0{,}5\,;\,-1{,}5\}$ (un style de trait pour $h > 0$, un autre pour $h < 0$).
+  \item Que constate-t-on sur le graphique lorsque $h$ se rapproche de $0$ par valeurs positives, puis par valeurs négatives ? Relier cette observation au cours : la fonction valeur absolue est-elle dérivable en $0$ ?
+\end{enumerate}
+
+% ==============================================================================
+% Partie B : Problème d'optimisation (boîte sans couvercle)
+% ==============================================================================
+\section*{Partie B — Problème d'optimisation : la boîte sans couvercle}
+
+On dispose d'une feuille cartonnée carrée de côté $20\text{ cm}$. À chacun des quatre coins, on découpe un carré identique de côté $x$ (en cm), puis on replie les quatre bandes latérales à angle droit pour obtenir une boîte sans couvercle (voir schéma ci-dessous).
+
+\begin{center}
+\begin{tikzpicture}[scale=0.19]
+  % Grand carré 20x20
+  \draw[thick] (0,0) rectangle (20,20);
+  % Carrés découpés de côté x = 4 (pour le schéma)
+  \foreach \ox/\oy in {0/0, 16/0, 0/16, 16/16} {
+    \fill[black!12] (\ox,\oy) rectangle (\ox+4,\oy+4);
+    \draw[thick] (\ox,\oy) rectangle (\ox+4,\oy+4);
+  }
+  % Lignes de pliage (carré central)
+  \draw[dashed, thick] (4,4) rectangle (16,16);
+  \node at (10,10) {\small Base carrée};
+  \node at (10,7.5) {\small $(20-2x)\times(20-2x)$};
+
+  % Cotes extérieures
+  \draw[<->] (0,-2.2) -- (20,-2.2) node[midway, below] {\small $20\text{ cm}$};
+  \draw[<->] (-2.0,16) -- (-2.0,20) node[midway, left] {\small $x$};
+  \draw[<->] (0,21.8) -- (4,21.8) node[midway, above] {\small $x$};
+  \draw[<->] (4,21.8) -- (16,21.8) node[midway, above] {\small $20-2x$};
+\end{tikzpicture}
+\end{center}
+
+\subsection*{1. Mise en équation}
+
+\begin{enumerate}
+  \item Expliquer pourquoi les valeurs géométriquement possibles de $x$ appartiennent à l'intervalle $\interoo{0}{10}$.
+  \item Montrer que le volume de la boîte (en $\text{cm}^3$) en fonction de $x$ est donné par :
+  \[
+    V(x) = x(20 - 2x)^2.
+  \]
+\end{enumerate}
+
+\subsection*{2. Exploration numérique et graphique par balayage en Python}
+
+Pour estimer le maximum d'une fonction $f$ sur un intervalle $\interff{a}{b}$, on peut découper $\interff{a}{b}$ en $n$ subdivisions régulières de pas $\dfrac{b - a}{n}$, évaluer $f$ aux $n+1$ points $x_k = a + k\,\dfrac{b - a}{n}$ ($0 \le k \le n$) et retenir le plus grand résultat.
+
+\begin{lstlisting}[caption={Principe du balayage régulier dans \texttt{scripts/tp\_eleve.py}}]
+def balayer_maximum(f, a: float, b: float, n: int) -> tuple[float, float]:
+    """Estime le maximum de f sur [a ; b] par balayage de n subdivisions."""
+    ...
+\end{lstlisting}
+
+\begin{enumerate}
+  \item \textbf{(\texttt{\# TODO 6})} Compléter \texttt{volume\_boite(x)} (en levant \texttt{ValueError} si $x < 0$ ou $x > 10$).
+  \item \textbf{(\texttt{\# TODO 8})} Compléter \texttt{balayer\_maximum(f, a, b, n)} (en vérifiant que $a < b$ et $n > 0$).
+  \item Exécuter \texttt{balayer\_maximum(volume\_boite, 0.0, 10.0, n)} pour $n = 10$, $100$, $1\,000$ et $10\,000$, puis compléter le tableau ci-dessous :
+
+  \begin{center}
+  \begin{tabular}{@{}ccccc@{}}
+    \toprule
+    Nombre de subdivisions $n$ & $10$ & $100$ & $1\,000$ & $10\,000$ \\
+    \midrule
+    Pas $10/n$ (cm) & $1$ & $0{,}1$ & $0{,}01$ & $0{,}001$ \\
+    $x_{\max}$ estimé (cm) & \hspace{1.8cm} & \hspace{1.8cm} & \hspace{1.8cm} & \hspace{1.8cm} \\
+    $V(x_{\max})$ estimé ($\text{cm}^3$) & \hspace{1.8cm} & \hspace{1.8cm} & \hspace{1.8cm} & \hspace{1.8cm} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+\end{enumerate}
+
+\subsection*{3. Lien avec le signe de la dérivée $V'(x)$}
+
+\begin{enumerate}
+  \item Développer $V(x)$ et montrer que, pour tout $x \in \interff{0}{10}$,
+  \[
+    V(x) = 4x^3 - 80x^2 + 400x.
+  \]
+  \item En déduire que $V$ est dérivable sur $\interff{0}{10}$ et calculer $V'(x)$. Vérifier ensuite l'égalité :
+  \[
+    V'(x) = 4(3x - 10)(x - 10).
+  \]
+  \item Étudier le signe de $V'(x)$ sur $\interff{0}{10}$ et dresser le tableau de variations complet de $V$ sur $\interff{0}{10}$.
+  \item En déduire la valeur \textbf{exacte} de $x$ qui maximise le volume, les dimensions de la boîte optimale et le volume maximal exact (puis son arrondi à $0{,}01\text{ cm}^3$ près). Comparer avec les résultats du balayage Python.
+  \item \textbf{(\texttt{\# TODO 7} et \texttt{\# TODO 9})} Compléter \texttt{derivee\_volume(x)} et \texttt{tracer\_volume\_et\_derivee()} afin d'afficher l'une au-dessous de l'autre la courbe de $V$ et celle de $V'$ sur $\interff{0}{10}$. Vérifier visuellement que :
+  \begin{itemize}
+    \item le sommet de la courbe de $V$ (tangente horizontale) se situe exactement à l'abscisse où $V'(x)$ s'annule en changeant de signe ($+$ puis $-$) ;
+    \item les intervalles de croissance et de décroissance de $V$ correspondent au signe de $V'(x)$.
+  \end{itemize}
+\end{enumerate}
+
+% ==============================================================================
+% Bilan
+% ==============================================================================
+\begin{boitemethode}{Bilan mathématique et algorithmique}
+\begin{itemize}
+  \item \textbf{Dérivation locale :} géométriquement, la tangente $T_a$ est la position limite des sécantes $(AM_h)$ lorsque $h \to 0$. Sur $x \mapsto |x|$ en $0$, les pentes à gauche ($-1$) et à droite ($+1$) ne coïncident pas : il n'y a pas de tangente unique et la fonction n'est pas dérivable en $0$.
+  \item \textbf{Optimisation :} le balayage en Python fournit rapidement une \emph{estimation} graphique et numérique du maximum ($x \approx 3{,}33\text{ cm}$ et $V \approx 592{,}59\text{ cm}^3$), mais seule l'étude du signe de la dérivée $V'(x) = 4(3x-10)(x-10)$ démontre la valeur exacte $x = \dfrac{10}{3}\text{ cm}$ et le volume maximal $\dfrac{16\,000}{27}\text{ cm}^3$.
+  \item \textbf{Vigilance algorithmique :} toujours contrôler les cas limites ($h \neq 0$ pour un taux de variation, appartenance au domaine $\interff{0}{10}$ pour la boîte, $a < b$ et $n > 0$ pour le balayage).
+\end{itemize}
 \end{boitemethode}
-
-\begin{lstlisting}[caption={Signature de la fonction à compléter dans \texttt{scripts/tp\_eleve.py} --- Partie 4}]
-def detecter_extrema_locaux(
-    func, a: float, b: float, n: int = 200, h: float = 1e-5, tol: float = 1e-7
-) -> list[tuple[float, float, str]]:
-    """Renvoie les triplets (x0, func(x0), nature) des extrema locaux sur ]a ; b[."""
-\end{lstlisting}
-
-\begin{enumerate}[resume]
-  \item Compléter la fonction \texttt{detecter\_extrema\_locaux} (en vérifiant que $a < b$, $n \ge 2$, $h > 0$ et $\texttt{tol} > 0$).
-  \item Appliquer cette fonction sur $\interoo{-2}{2}$ aux trois fonctions suivantes et confronter les résultats avec une étude algébrique du signe de la dérivée :
-  \begin{enumerate}
-    \item $f(x) = x^3 - 3x + 1$ ;
-    \item $p(x) = -x^2 + 4$ (tester avec $n = 200$ puis avec $n = 201$) ;
-    \item $g(x) = x^3$. Pourquoi l'algorithme renvoie-t-il une liste vide alors que $g'(0) = 0$ ?
-  \end{enumerate}
-  \item \textbf{Auto-validation :} lancer dans un terminal la commande \texttt{pytest -v scripts/test\_tp.py} (ou \texttt{python3 scripts/test\_tp.py}) et vérifier que tous les tests unitaires passent.
-\end{enumerate}
-
-% ==============================================================================
-\begin{boitecours}{Bilan mathématique et numérique à retenir}
-\begin{itemize}
-  \item Le taux centré $\tau_c(h)$ approche généralement beaucoup mieux $f'(a)$ que le taux à droite $\tau_d(h)$ (erreur proportionnelle à $h^2$ au lieu de $h$), mais un pas $h$ trop petit ($h \le 10^{-7}$) dégrade le résultat à cause des erreurs d'arrondi en virgule flottante. Un compromis usuel est $h \approx 10^{-5}$ ou $10^{-6}$.
-  \item Un calcul numérique de $\tau_c(h)$ ne remplace jamais l'étude théorique de la dérivabilité : pour $x \mapsto |x|$ en $0$, $\tau_c(h) = 0$ masque l'existence d'un point anguleux ($\tau_g(h) = -1 \neq +1 = \tau_d(h)$).
-  \item Pour rechercher un extremum local sur $\interoo{a}{b}$, on teste un \textbf{changement de signe} de la dérivée et non la seule condition $f'(x_0) = 0$ (contre-exemple : $x \mapsto x^3$ en $0$).
-\end{itemize}
-\end{boitecours}
 
 \end{document}

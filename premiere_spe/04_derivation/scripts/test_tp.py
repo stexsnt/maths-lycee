@@ -1,207 +1,163 @@
-"""
-Tests unitaires pytest pour le TP Python du Chapitre 04 : Dérivation.
-Exécutable via :
-    pytest -v scripts/test_tp.py
-    python3 scripts/test_tp.py
-"""
+"""Tests automatiques (pytest) pour le TP Python — Chapitre 04 : Dérivation."""
 
 from __future__ import annotations
 
 import math
-import sys
 from pathlib import Path
+import sys
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pytest
 
-# Permet l'import direct de tp_corrige quel que soit le répertoire d'appel
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
 
-import tp_corrige as tp  # noqa: E402
-
-
-# ==============================================================================
-# 1. Taux de variation : cas nominaux et erreurs de paramètres
-# ==============================================================================
-
-def test_taux_variation_activite_introduction() -> None:
-    """Pour d(t) = 5t^2 en a = 2 : tau_d(h) = 20 + 5h et tau_c(h) = 20."""
-    for h in (1.0, 0.5, 0.1, 1e-3):
-        assert tp.taux_variation_droite(tp.d, 2.0, h) == pytest.approx(
-            20.0 + 5.0 * h, rel=1e-11
-        )
-        assert tp.taux_variation_gauche(tp.d, 2.0, h) == pytest.approx(
-            20.0 - 5.0 * h, rel=1e-11
-        )
-        assert tp.taux_variation_centre(tp.d, 2.0, h) == pytest.approx(
-            20.0, rel=1e-11
-        )
-
-
-def test_taux_variation_cubique_precision_droite_vs_centre() -> None:
-    """Pour f(x) = x^3 - 3x + 1 en a = 2 : tau_d(h) = 9 + 6h + h^2, tau_c(h) = 9 + h^2."""
-    for h in (1.0, 0.1, 1e-2, 1e-3):
-        td = tp.taux_variation_droite(tp.f, 2.0, h)
-        tc = tp.taux_variation_centre(tp.f, 2.0, h)
-        assert td == pytest.approx(9.0 + 6.0 * h + h**2, rel=1e-10)
-        assert tc == pytest.approx(9.0 + h**2, rel=1e-10)
-        assert abs(tc - 9.0) < abs(td - 9.0)
-
-
-def test_taux_variation_fonctions_usuelles() -> None:
-    """Vérifie les dérivées usuelles 1/x (en a = 2) et sqrt(x) (en a = 4)."""
-    # (1/x)' en a = 2 vaut -1/4 = -0.25
-    assert tp.taux_variation_centre(lambda x: 1.0 / x, 2.0, 1e-5) == pytest.approx(
-        -0.25, abs=1e-8
-    )
-    # (sqrt(x))' en a = 4 vaut 1/(2*sqrt(4)) = 0.25
-    assert tp.taux_variation_centre(math.sqrt, 4.0, 1e-5) == pytest.approx(
-        0.25, abs=1e-8
-    )
-
-
-@pytest.mark.parametrize("h_invalide", [0.0, -1e-3, -1.0])
-def test_taux_variation_h_invalide(h_invalide: float) -> None:
-    """h <= 0 doit lever ValueError pour les trois fonctions de taux."""
-    with pytest.raises(ValueError):
-        tp.taux_variation_droite(tp.f, 2.0, h_invalide)
-    with pytest.raises(ValueError):
-        tp.taux_variation_gauche(tp.f, 2.0, h_invalide)
-    with pytest.raises(ValueError):
-        tp.taux_variation_centre(tp.f, 2.0, h_invalide)
-
-
-def test_tableau_convergence() -> None:
-    """Le taux centré est nettement plus précis que le taux à droite sur k = 1..5."""
-    lignes = tp.tableau_convergence(tp.f, 2.0, 9.0, range(1, 7))
-    assert len(lignes) == 6
-    for ligne in lignes[:5]:
-        assert ligne["err_c"] < ligne["err_d"]
-    # À h = 1e-3, err_d ≈ 6e-3 et err_c ≈ 1e-6
-    l3 = lignes[2]
-    assert l3["h"] == pytest.approx(1e-3)
-    assert l3["err_d"] == pytest.approx(6e-3 + 1e-6, rel=1e-4)
-    assert l3["err_c"] == pytest.approx(1e-6, rel=1e-3)
+import tp_corrige as tp
 
 
 # ==============================================================================
-# 2. Sécantes et tangente T_a
+# Partie A — Taux de variation, sécantes et non-dérivabilité de |x| en 0
 # ==============================================================================
 
-def test_coefficients_secante_valeurs_exactes() -> None:
-    """Vérifie les sécantes (A M_h) pour f(x) = x^3 - 3x + 1 en a = 2."""
-    attendus = [
-        (1.0, 16.0, -29.0),
-        (0.5, 12.25, -21.5),
-        (0.2, 10.24, -17.48),
-        (-1.0, 4.0, -5.0),  # sécante à gauche entre (1, -1) et (2, 3) : m = 4, p = -5
-    ]
-    for h, m_att, p_att in attendus:
-        m, p = tp.coefficients_secante(tp.f, 2.0, h)
-        assert m == pytest.approx(m_att, rel=1e-12)
-        assert p == pytest.approx(p_att, rel=1e-12)
+def test_taux_variation_carre_valeurs_exactes():
+    """Pour f(x) = x^2 en a = 1, tau(h) = 2 + h."""
+    for h in [2.0, 1.0, 0.5, 0.1, 0.01, -0.5, -0.1]:
+        assert tp.taux_variation(tp.f_carre, 1.0, h) == pytest.approx(2.0 + h, rel=1e-12)
 
 
-def test_coefficients_secante_h_nul() -> None:
+def test_taux_variation_carre_convergence_vers_nombre_derive():
+    """Lorsque h -> 0, le taux de variation de x^2 en a tend vers 2a."""
+    for a in [-3.0, 0.0, 1.0, 2.5]:
+        tau = tp.taux_variation(tp.f_carre, a, 1e-6)
+        assert tau == pytest.approx(2.0 * a, abs=1e-5)
+
+
+def test_taux_variation_h_nul_leve_erreur():
+    """Un pas h = 0 doit lever ValueError (division par zéro interdite)."""
     with pytest.raises(ValueError):
-        tp.coefficients_secante(tp.f, 2.0, 0.0)
+        tp.taux_variation(tp.f_carre, 1.0, 0.0)
 
 
-def test_coefficients_tangente() -> None:
-    """Vérifie T_2 : y = 9x - 15 pour f et T_2 : y = 20t - 20 pour d."""
-    m_f, p_f = tp.coefficients_tangente(tp.f, 2.0, h=1e-6)
-    assert m_f == pytest.approx(9.0, abs=1e-8)
-    assert p_f == pytest.approx(-15.0, abs=1e-8)
-
-    m_d, p_d = tp.coefficients_tangente(tp.d, 2.0, h=1e-5)
-    assert m_d == pytest.approx(20.0, abs=1e-8)
-    assert p_d == pytest.approx(-20.0, abs=1e-8)
-
-    with pytest.raises(ValueError):
-        tp.coefficients_tangente(tp.f, 2.0, h=0.0)
+def test_taux_variation_valeur_absolue_en_zero():
+    """Pour |x| en 0 : +1 à droite (h > 0) et -1 à gauche (h < 0)."""
+    for h in [2.0, 0.5, 1e-4]:
+        assert tp.taux_variation(tp.f_abs, 0.0, h) == pytest.approx(1.0)
+    for h in [-2.0, -0.5, -1e-4]:
+        assert tp.taux_variation(tp.f_abs, 0.0, h) == pytest.approx(-1.0)
 
 
-# ==============================================================================
-# 3. Non-dérivabilité en 0 de |x| et sqrt(x)
-# ==============================================================================
-
-def test_non_derivabilite_zero() -> None:
-    """Vérifie les comportements en 0 : point anguleux (|x|) et pente infinie (sqrt)."""
-    etude = tp.etudier_non_derivabilite_zero(range(1, 7))
-    assert set(etude.keys()) == {"abs_droite", "abs_gauche", "abs_centre", "sqrt_droite"}
-
-    for (_, td), (_, tg), (_, tc) in zip(
-        etude["abs_droite"], etude["abs_gauche"], etude["abs_centre"]
-    ):
-        assert td == pytest.approx(1.0)
-        assert tg == pytest.approx(-1.0)
-        # Piège pédagogique : le taux centré vaut 0 malgré la non-dérivabilité !
-        assert tc == pytest.approx(0.0)
-
-    # Pour sqrt(x), tau_d(10^-k) = 10^(k/2) diverge vers +infini
-    valeurs_sqrt = [val for _, val in etude["sqrt_droite"]]
-    for k, (h, val) in zip(range(1, 7), etude["sqrt_droite"]):
-        assert val == pytest.approx(1.0 / math.sqrt(h), rel=1e-12)
-    assert all(valeurs_sqrt[i] < valeurs_sqrt[i + 1] for i in range(len(valeurs_sqrt) - 1))
-    assert valeurs_sqrt[-1] == pytest.approx(1000.0, rel=1e-12)
+def test_ordonnee_secante_passe_par_A_et_Mh():
+    """La sécante (A M_h) passe exactement par A(a, f(a)) et M_h(a + h, f(a + h))."""
+    a, h = 1.0, 0.5
+    assert tp.ordonnee_secante(tp.f_carre, a, h, a) == pytest.approx(tp.f_carre(a))
+    assert tp.ordonnee_secante(tp.f_carre, a, h, a + h) == pytest.approx(tp.f_carre(a + h))
+    # Pour x^2 en a = 1 et h = 0.5 : pente = 2.5, donc y(3) = 2.5*(3 - 1) + 1 = 6
+    assert tp.ordonnee_secante(tp.f_carre, a, h, 3.0) == pytest.approx(6.0)
 
 
-def test_sqrt_erreur_domaine_a_gauche() -> None:
-    """sqrt(0 - h) est hors du domaine de définition [0 ; +inf[."""
-    with pytest.raises(ValueError):
-        tp.taux_variation_gauche(math.sqrt, 0.0, 1e-2)
+def test_figures_partie_a_generation_et_export(tmp_path: Path):
+    """Les deux figures matplotlib de la Partie A se génèrent et s'exportent sans erreur."""
+    out_carre = tmp_path / "secantes_carre.png"
+    fig1, ax1 = tp.tracer_secantes_carre(a=1.0, chemin_sortie=str(out_carre), afficher=False)
+    try:
+        assert out_carre.is_file() and out_carre.stat().st_size > 0
+        # 1 courbe + 4 sécantes + 1 tangente + 2 axes = 8 lignes
+        assert len(ax1.lines) >= 6
+    finally:
+        plt.close(fig1)
+
+    out_abs = tmp_path / "secantes_abs.png"
+    fig2, ax2 = tp.tracer_secantes_abs(chemin_sortie=str(out_abs), afficher=False)
+    try:
+        assert out_abs.is_file() and out_abs.stat().st_size > 0
+        assert len(ax2.lines) >= 5
+    finally:
+        plt.close(fig2)
 
 
 # ==============================================================================
-# 4. Détection d'extrema locaux
+# Partie B — Optimisation : boîte sans couvercle V(x) = x(20 - 2x)^2
 # ==============================================================================
 
-def test_detecter_extrema_cubique() -> None:
-    """f(x) = x^3 - 3x + 1 a un maximum local (-1 ; 3) et un minimum local (1 ; -1)."""
-    extrema = tp.detecter_extrema_locaux(tp.f, -2.0, 2.0, n=200, h=1e-5, tol=1e-7)
-    assert len(extrema) == 2
-
-    x1, y1, nat1 = extrema[0]
-    x2, y2, nat2 = extrema[1]
-    assert nat1 == "maximum"
-    assert x1 == pytest.approx(-1.0, abs=1e-6)
-    assert y1 == pytest.approx(3.0, abs=1e-6)
-
-    assert nat2 == "minimum"
-    assert x2 == pytest.approx(1.0, abs=1e-6)
-    assert y2 == pytest.approx(-1.0, abs=1e-6)
+def test_volume_boite_valeurs_remarquables_et_bornes():
+    """Vérifie V(x) = x(20 - 2x)^2 sur des valeurs exactes et aux bornes 0 et 10."""
+    assert tp.volume_boite(0.0) == pytest.approx(0.0)
+    assert tp.volume_boite(10.0) == pytest.approx(0.0)
+    assert tp.volume_boite(1.0) == pytest.approx(324.0)
+    assert tp.volume_boite(2.0) == pytest.approx(512.0)
+    assert tp.volume_boite(3.0) == pytest.approx(588.0)
+    assert tp.volume_boite(5.0) == pytest.approx(500.0)
+    assert tp.volume_boite(10.0 / 3.0) == pytest.approx(16000.0 / 27.0, rel=1e-12)
 
 
-@pytest.mark.parametrize("n_sub", [200, 201])
-def test_detecter_extremum_parabole_symetrique(n_sub: int) -> None:
-    """Gère aussi bien le cas où un nœud tombe exactement sur l'extremum (n pair) que non."""
-    p = lambda x: -x**2 + 4.0
-    extrema = tp.detecter_extrema_locaux(p, -2.0, 2.0, n=n_sub)
-    assert len(extrema) == 1
-    x0, y0, nat = extrema[0]
-    assert nat == "maximum"
-    assert x0 == pytest.approx(0.0, abs=1e-6)
-    assert y0 == pytest.approx(4.0, abs=1e-6)
-
-
-def test_contre_exemple_cube_et_monotones() -> None:
-    """x |-> x^3 a f'(0) = 0 sans changement de signe : aucun extremum local."""
-    assert tp.detecter_extrema_locaux(lambda x: x**3, -2.0, 2.0) == []
-    assert tp.detecter_extrema_locaux(lambda x: 2.0 * x + 5.0, -3.0, 3.0) == []
-    assert tp.detecter_extrema_locaux(lambda x: 7.0, -3.0, 3.0) == []
-
-
-def test_detecter_extrema_parametres_invalides() -> None:
+@pytest.mark.parametrize("x_invalide", [-1.0, -1e-6, 10.0001, 15.0])
+def test_volume_boite_hors_domaine_leve_erreur(x_invalide: float):
+    """Toute valeur hors de [0 ; 10] doit lever ValueError."""
     with pytest.raises(ValueError):
-        tp.detecter_extrema_locaux(tp.f, 2.0, 2.0)
+        tp.volume_boite(x_invalide)
+
+
+def test_derivee_volume_signe_et_racines():
+    """V'(x) = 12x^2 - 160x + 400 s'annule en 10/3 et 10, > 0 avant 10/3, < 0 après."""
+    assert tp.derivee_volume(0.0) == pytest.approx(400.0)
+    assert tp.derivee_volume(10.0 / 3.0) == pytest.approx(0.0, abs=1e-12)
+    assert tp.derivee_volume(10.0) == pytest.approx(0.0, abs=1e-12)
+    assert tp.derivee_volume(2.0) > 0.0
+    assert tp.derivee_volume(5.0) < 0.0
+
+
+def test_balayer_maximum_boite_precision():
+    """Le balayage approche x_max = 10/3 et V_max = 16000/27 à la précision du pas."""
+    x_exact = 10.0 / 3.0
+    v_exact = 16000.0 / 27.0
+
+    x_100, v_100 = tp.balayer_maximum(tp.volume_boite, 0.0, 10.0, 100)
+    assert math.isclose(x_100, 3.3, abs_tol=1e-9)
+    assert abs(x_100 - x_exact) <= 0.1
+    assert v_100 <= v_exact + 1e-9
+
+    x_10000, v_10000 = tp.balayer_maximum(tp.volume_boite, 0.0, 10.0, 10000)
+    assert abs(x_10000 - x_exact) <= 0.001
+    assert abs(v_10000 - v_exact) <= 1e-3
+
+
+def test_balayer_maximum_cas_limites_et_erreurs():
+    """Vérifie le cas où le maximum est atteint à une borne et les entrées invalides."""
+    # Maximum atteint à la borne gauche pour une fonction décroissante
+    x_g, y_g = tp.balayer_maximum(lambda x: -2.0 * x + 5.0, 0.0, 4.0, 20)
+    assert x_g == pytest.approx(0.0)
+    assert y_g == pytest.approx(5.0)
+
+    # Maximum atteint à la borne droite pour une fonction croissante
+    x_d, y_d = tp.balayer_maximum(lambda x: 3.0 * x - 1.0, 0.0, 4.0, 20)
+    assert x_d == pytest.approx(4.0)
+    assert y_d == pytest.approx(11.0)
+
     with pytest.raises(ValueError):
-        tp.detecter_extrema_locaux(tp.f, 3.0, -1.0)
+        tp.balayer_maximum(tp.volume_boite, 5.0, 5.0, 10)
     with pytest.raises(ValueError):
-        tp.detecter_extrema_locaux(tp.f, -2.0, 2.0, n=1)
+        tp.balayer_maximum(tp.volume_boite, 6.0, 2.0, 10)
     with pytest.raises(ValueError):
-        tp.detecter_extrema_locaux(tp.f, -2.0, 2.0, h=0.0)
+        tp.balayer_maximum(tp.volume_boite, 0.0, 10.0, 0)
     with pytest.raises(ValueError):
-        tp.detecter_extrema_locaux(tp.f, -2.0, 2.0, tol=-1e-5)
+        tp.balayer_maximum(tp.volume_boite, 0.0, 10.0, -5)
+
+
+def test_figure_partie_b_generation_et_export(tmp_path: Path):
+    """La figure matplotlib double V(x) / V'(x) se génère et s'exporte sans erreur."""
+    out_boite = tmp_path / "volume_boite.png"
+    fig, (ax1, ax2) = tp.tracer_volume_et_derivee(n=200, chemin_sortie=str(out_boite), afficher=False)
+    try:
+        assert out_boite.is_file() and out_boite.stat().st_size > 0
+        assert len(ax1.lines) >= 2
+        assert len(ax2.lines) >= 3
+    finally:
+        plt.close(fig)
 
 
 if __name__ == "__main__":
-    raise SystemExit(pytest.main([__file__, "-v", "-p", "no:cacheprovider"]))
+    raise SystemExit(pytest.main([__file__, "-v"]))
