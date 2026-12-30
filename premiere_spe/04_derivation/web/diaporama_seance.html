@@ -563,8 +563,13 @@
       }
 
       .slide {
+        flex: 0 0 auto;
+        flex-shrink: 0;
         width: var(--deck-w, 1920px);
+        min-width: var(--deck-w, 1920px);
         height: 1080px;
+        min-height: 1080px;
+        background: transparent;
         transform: scale(var(--deck-s, 1));
         transform-origin: center center;
         position: relative;
@@ -1389,6 +1394,10 @@
 
       window.addEventListener('hashchange', syncFromHash);
       window.addEventListener('resize', updateDeckScale);
+      window.addEventListener('orientationchange', updateDeckScale);
+      if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(updateDeckScale).observe(document.documentElement);
+      }
 
       buildToc();
       updateDeckScale();
